@@ -1,0 +1,378 @@
+---
+import Isotipo from './Isotipo.astro';
+import { type Lang, useT } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow mono" data-intro>// {t('hero.eyebrow')}</p>
+      <h1 id="hero-title" class="hero-title" data-intro set:html={t('hero.title')} />
+      <p class="hero-sub" data-intro>{t('hero.subtitle')}</p>
+      <div class="hero-ctas" data-intro>
+        <a class="btn btn-primary" href="#contacto">{t('hero.cta')}<span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#servicios">{t('hero.cta2')}</a>
+      </div>
+    </div>
+
+    <div class="hero-mark">
+      <button class="mark-btn" type="button" aria-label={t('hero.logo')}>
+        <Isotipo class="iso" />
+      </button>
+    </div>
+  </div>
+
+  <div class="statusbar mono" data-intro aria-hidden="true">
+    <div class="wrap statusbar-inner">
+      <span class="sb-left"><span class="sb-dot"></span>sweet-code / index.astro</span>
+      <span class="sb-scroll">↓ {t('hero.scroll')}</span>
+      <span class="sb-right">Ln 1, Col <span class="sb-col">0</span><span class="enc"><span class="sep">·</span>UTF-8<span class="sep">·</span>{lang.toUpperCase()}</span></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 56px),
+      repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 56px);
+    -webkit-mask-image: radial-gradient(70% 70% at 72% 45%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(70% 70% at 72% 45%, #000 0%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+    padding-top: 120px;
+    padding-bottom: 96px;
+  }
+
+  .eyebrow {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    max-width: 12ch;
+  }
+  .hero-title :global(em) {
+    font-style: normal;
+    position: relative;
+    display: inline-block;
+    --u: 0;
+  }
+  /* green underline = the logo's hook, drawn after typing */
+  .hero-title :global(em)::after {
+    content: '';
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.02em;
+    height: 0.11em;
+    background: var(--green);
+    transform: scaleX(var(--u));
+    transform-origin: left;
+    z-index: -1;
+  }
+  .hero-title :global(.caret) {
+    display: inline-block;
+    width: 0.09em;
+    height: 0.82em;
+    margin-left: 0.04em;
+    margin-right: -0.13em;
+    background: var(--navy);
+    vertical-align: -0.04em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .hero-sub {
+    margin-top: 32px;
+    max-width: 34ch;
+    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 44px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 28px;
+    font-weight: 700;
+    font-size: 15px;
+    border: 1.5px solid var(--navy);
+    transition: background 0.3s, color 0.3s;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-primary .arrow {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .btn-primary:hover .arrow {
+    transform: translateX(5px);
+  }
+  .btn-ghost:hover {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .hero-mark {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .mark-btn {
+    display: block;
+    width: min(100%, 560px);
+    padding: 0;
+  }
+  .mark-btn :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .statusbar {
+    position: relative;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+  }
+  .statusbar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    height: 40px;
+  }
+  .sb-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sb-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    transform: rotate(45deg);
+  }
+  .sep {
+    margin-inline: 10px;
+    color: #c4c0d6;
+  }
+
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      padding-top: 100px;
+      padding-bottom: 56px;
+      gap: 8px;
+    }
+    .hero-mark {
+      order: -1;
+    }
+    .mark-btn {
+      width: min(62vw, 320px);
+    }
+    .hero-title {
+      max-width: none;
+    }
+    .sb-left,
+    .sb-right .enc {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(DrawSVGPlugin, SplitText, ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const stroke = (id: string) => hero.querySelector<SVGPathElement>(`[data-piece="${id}"] .stroke`)!;
+  const group = (id: string) => hero.querySelector<SVGGElement>(`[data-piece="${id}"]`)!;
+  const P = {
+    izq: stroke('corchete-izq'),
+    der: stroke('corchete-der'),
+    linea: stroke('linea-s'),
+    gancho: stroke('gancho-verde'),
+    punto: stroke('punto'),
+  };
+  const title = hero.querySelector<HTMLElement>('.hero-title')!;
+  const colEl = hero.querySelector<HTMLElement>('.sb-col')!;
+  const intro = hero.querySelectorAll<HTMLElement>('[data-intro]');
+  const nav = document.querySelector<HTMLElement>('.nav');
+
+  // The symbol lives in a 45°-rotated frame: convert a screen-space offset (SVG units) to that frame.
+  const c = Math.SQRT1_2;
+  const loc = (sx: number, sy: number) => ({ x: (sx + sy) * c, y: (sy - sx) * c });
+
+  function showAll() {
+    gsap.set([...intro, nav], { visibility: 'visible' });
+  }
+
+  async function run() {
+    await document.fonts.ready;
+
+    if (reduce) {
+      showAll();
+      title.querySelector('em')?.style.setProperty('--u', '1');
+      colEl.textContent = String(title.textContent?.length ?? 0);
+      return;
+    }
+
+    // ---------- prepare ----------
+    const split = SplitText.create(title, { type: 'words,chars', charsClass: 'ch', aria: 'auto' });
+    const chars = split.chars as HTMLElement[];
+    // editor-style column for each char (spaces between words count too)
+    const cols = new Map<HTMLElement, number>();
+    let n = 0;
+    (split.words as HTMLElement[]).forEach((w, wi) => {
+      if (wi > 0) n++;
+      w.querySelectorAll<HTMLElement>('.ch').forEach((ch) => cols.set(ch, ++n));
+    });
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    caret.setAttribute('aria-hidden', 'true');
+
+    gsap.set(chars, { visibility: 'hidden' });
+    gsap.set(P.linea, { drawSVG: '100% 100%' });
+    gsap.set(P.gancho, { drawSVG: '0% 0%' });
+    gsap.set(P.punto, { opacity: 0 });
+    gsap.set(P.izq, { opacity: 0, ...loc(-60, 0) });
+    gsap.set(P.der, { opacity: 0, ...loc(60, 0) });
+    const textBits = hero.querySelectorAll('.eyebrow, .hero-sub, .hero-ctas, .statusbar');
+    gsap.set(textBits, { opacity: 0, y: 16 });
+    if (nav) gsap.set(nav, { opacity: 0, y: -12 });
+    showAll();
+
+    // ---------- intro timeline ----------
+    const tl = gsap.timeline({ delay: 0.15, defaults: { ease: 'power3.out' } });
+
+    // 1. the dot blinks like a cursor
+    tl.set(P.punto, { opacity: 1 })
+      .to(P.punto, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.17 })
+      .set(P.punto, { opacity: 1 })
+      // 2. ...and "emits" the line, which is written backwards from the dot
+      .to(P.linea, { drawSVG: '0% 100%', duration: 1.25, ease: 'power2.inOut' })
+      // 3. the green hook is written
+      .to(P.gancho, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut' }, '-=0.45')
+      // 4. the brackets close in
+      .to([P.izq, P.der], { opacity: 1, x: 0, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.35')
+      .to(nav, { opacity: 1, y: 0, duration: 0.8 }, '<')
+      .to(hero.querySelector('.eyebrow'), { opacity: 1, y: 0, duration: 0.6 }, '<0.1');
+
+    // 5. the headline is typed, with the caret and the status bar column following along
+    tl.call(() => { chars[0].before(caret); }, undefined, '+=0.05');
+    const step = 0.042;
+    chars.forEach((ch, i) => {
+      tl.call(() => {
+        ch.style.visibility = 'visible';
+        ch.after(caret);
+        colEl.textContent = String(cols.get(ch) ?? i + 1);
+      }, undefined, `>${i === 0 ? 0 : step}`);
+    });
+
+    // 6. "línea" gets the hook's green underline; the rest settles in
+    const em = title.querySelector('em');
+    if (em) tl.to(em, { '--u': 1, duration: 0.6, ease: 'expo.inOut' }, '+=0.15');
+    tl.to(hero.querySelectorAll('.hero-sub, .hero-ctas'), { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 }, '<0.1')
+      .to(hero.querySelector('.statusbar'), { opacity: 1, y: 0, duration: 0.8 }, '<0.2')
+      .call(afterIntro);
+  }
+
+  // ---------- interactions after the intro ----------
+  function afterIntro() {
+    // mouse parallax: each piece floats at its own depth
+    const depth: Record<string, number> = { 'corchete-izq': 9, 'corchete-der': 9, 'linea-s': 3.5, 'gancho-verde': 6, punto: 12 };
+    const movers = Object.entries(depth).map(([id, d]) => ({
+      d,
+      x: gsap.quickTo(group(id), 'x', { duration: 0.9, ease: 'power3.out' }),
+      y: gsap.quickTo(group(id), 'y', { duration: 0.9, ease: 'power3.out' }),
+    }));
+    if (window.matchMedia('(pointer: fine)').matches) {
+      window.addEventListener('pointermove', (e) => {
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        movers.forEach((m) => {
+          const o = loc(nx * m.d * 2, ny * m.d * 2);
+          m.x(o.x);
+          m.y(o.y);
+        });
+      });
+    }
+
+    // click the logo: it "recompiles" (comes apart and writes itself again)
+    let busy = false;
+    hero.querySelector('.mark-btn')!.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      gsap.timeline({ onComplete: () => { busy = false; } })
+        .to(P.izq, { ...loc(-40, 0), opacity: 0, duration: 0.35, ease: 'power2.in' })
+        .to(P.der, { ...loc(40, 0), opacity: 0, duration: 0.35, ease: 'power2.in' }, '<')
+        .to(P.gancho, { drawSVG: '100% 100%', duration: 0.4, ease: 'power2.in' }, '<')
+        .to(P.linea, { drawSVG: '100% 100%', duration: 0.55, ease: 'power2.in' }, '<0.05')
+        .to(P.punto, { scale: 1.6, transformOrigin: '50% 50%', duration: 0.15, yoyo: true, repeat: 1 })
+        .to(P.linea, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut' })
+        .to(P.gancho, { drawSVG: '0% 100%', duration: 0.55, ease: 'power2.inOut' }, '-=0.3')
+        .to([P.izq, P.der], { x: 0, y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, '-=0.25');
+    });
+
+    // scroll: the logo "decompiles" as you leave the hero, and the dot falls toward the next section
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 };
+    gsap.timeline({ scrollTrigger: st })
+      .to(P.izq, { ...loc(-90, 0), ease: 'none' }, 0)
+      .to(P.der, { ...loc(90, 0), ease: 'none' }, 0)
+      .to(P.linea, { ...loc(0, -30), ease: 'none' }, 0)
+      .to(P.gancho, { ...loc(0, 40), ease: 'none' }, 0)
+      .to(P.punto, { ...loc(0, 260), ease: 'power1.in' }, 0)
+      .to([P.izq, P.der, P.linea, P.gancho], { opacity: 0.12, ease: 'none' }, 0);
+    gsap.to(hero.querySelector('.hero-copy'), { y: -80, opacity: 0, ease: 'none', scrollTrigger: { ...st, start: '10% top' } });
+  }
+
+  run();
+</script>

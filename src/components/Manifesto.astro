@@ -1,0 +1,196 @@
+---
+import { type Lang, useT } from '../i18n/ui';
+import { manifesto, type Token } from '../data/manifesto';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const m = manifesto[lang];
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// the sentence, one span per word (so it can appear word by word); keywords keep their color class
+const textHtml = (tokens: Token[]) =>
+  tokens
+    .map(([txt, cls]) =>
+      txt
+        .split(/(\s+)/)
+        .map((part) => (part.trim() ? `<span class="w${cls ? ` kw-${cls}` : ''}">${esc(part)}</span>` : part))
+        .join(''),
+    )
+    .join('');
+// the code line, with syntax colors
+const codeHtml = (tokens: Token[]) => tokens.map(([txt, cls]) => `<span class="sx-${cls}">${esc(txt)}</span>`).join('');
+---
+
+<section class="manifesto" id="manifiesto" data-theme="dark" aria-labelledby="manifesto-label" data-compiling={m.compiling} data-done={m.done}>
+  <div class="m-pin">
+    <div class="wrap m-inner">
+      <p id="manifesto-label" class="m-label mono">// {t('manifesto.label')}</p>
+      <!-- readable text for search engines and screen readers; the visual rows below animate -->
+      <p class="sr-only" set:html={t('manifesto.text')} />
+      <div class="m-rows" aria-hidden="true">
+        <span class="m-marker"></span>
+        {m.rows.map((row) => (
+          <div class="m-row">
+            <p class="m-code" set:html={codeHtml(row.code)} />
+            <p class="m-text" set:html={textHtml(row.text)} />
+          </div>
+        ))}
+      </div>
+      <div class="m-status mono" aria-hidden="true">
+        <span class="m-file"><span class="m-dot"></span>{m.file}</span>
+        <span class="m-state ok">{m.done}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    position: relative;
+    background: var(--navy);
+    color: #fff;
+  }
+  .m-pin {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .m-inner {
+    padding-block: 120px 96px;
+  }
+  .m-label {
+    font-size: 13px;
+    color: #8f88b8;
+    margin-bottom: 40px;
+  }
+  .m-rows {
+    position: relative;
+    font-size: clamp(1.3rem, min(2.7vw, 5.2vh), 2.9rem);
+    line-height: 1.22;
+    padding-left: 1.1em;
+  }
+  /* the logo's dot marks the line being compiled */
+  .m-marker {
+    position: absolute;
+    left: 0.05em;
+    top: 0;
+    width: 0.3em;
+    height: 0.3em;
+    margin-top: 0.46em;
+    background: #fff;
+    transform: rotate(45deg);
+    opacity: 0;
+  }
+  .m-row {
+    display: grid;
+    margin-bottom: 0.42em;
+  }
+  /* code and sentence share the same cell, so the layout never jumps */
+  .m-code,
+  .m-text {
+    grid-area: 1 / 1;
+  }
+  .m-code {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    visibility: hidden; /* without JS (or with reduced motion) only the sentence shows */
+  }
+  .m-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .m-code :global(.sx-k) { color: #8f88b8; }
+  .m-code :global(.sx-v) { color: #d9d5ef; }
+  .m-code :global(.sx-f) { color: #b9b2e8; }
+  .m-code :global(.sx-p) { color: #6f67a0; }
+  /* keywords keep their logo color from code to sentence */
+  .m-rows :global(.kw-g), .m-code :global(.sx-g) { color: var(--green); }
+  .m-rows :global(.kw-l), .m-code :global(.sx-l) { color: var(--lilac); }
+  .m-rows :global(.kw-y), .m-code :global(.sx-y) { color: var(--yellow); }
+  .m-rows :global(.kw-c), .m-code :global(.sx-c) { color: var(--coral); }
+
+  .m-status {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: #8f88b8;
+  }
+  .m-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .m-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    transform: rotate(45deg);
+  }
+  .m-state.ok {
+    color: var(--green);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.querySelector<HTMLElement>('.manifesto')!;
+  const pin = section.querySelector<HTMLElement>('.m-pin')!;
+  const rows = [...section.querySelectorAll<HTMLElement>('.m-row')];
+  const marker = section.querySelector<HTMLElement>('.m-marker')!;
+  const stateEl = section.querySelector<HTMLElement>('.m-state')!;
+  const COMPILING = section.dataset.compiling!;
+  const DONE = section.dataset.done!;
+
+  // compiling n/total while working, then "✓ compiled"
+  const status = (n: number, done = false) => {
+    stateEl.classList.toggle('ok', done);
+    stateEl.textContent = done ? DONE : `${COMPILING} ${n}/${rows.length}`;
+  };
+
+  if (!reduce) {
+    const codes = rows.map((r) => r.querySelector<HTMLElement>('.m-code')!);
+    const words = rows.map((r) => [...r.querySelectorAll<HTMLElement>('.m-text .w')]);
+
+    // start: only code, all lines readable; the sentences are hidden
+    gsap.set(codes, { visibility: 'visible' });
+    gsap.set(words.flat(), { opacity: 0 });
+    status(0);
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power1.out' },
+      scrollTrigger: { trigger: section, start: 'top top', end: '+=420%', pin, scrub: 0.8 },
+    });
+    tl.to({}, { duration: 0.6 }); // time to read the code
+
+    rows.forEach((row, i) => {
+      const at = `step${i}`;
+      tl.addLabel(at, i === 0 ? '>' : '>0.5');
+      // focus: this line full, the lines still waiting dim
+      tl.to(rows.slice(i + 1), { opacity: 0.35, duration: 0.3 }, at)
+        .to(row, { opacity: 1, duration: 0.3 }, at)
+        .to(marker, { opacity: 1, y: () => row.offsetTop, duration: 0.4, ease: 'power2.inOut' }, at)
+        .call(() => status(i + 1), undefined, at)
+        // the code fades out and the sentence appears word by word, in reading order
+        .to(codes[i], { opacity: 0, y: '-0.15em', duration: 0.45 }, `${at}+=0.25`)
+        .to(words[i], { opacity: 1, duration: 0.3, stagger: 0.07 }, `${at}+=0.45`);
+    });
+
+    tl.call(() => status(rows.length, true), undefined, '>0.2')
+      .to(rows, { opacity: 1, duration: 0.3 }, '<')
+      .to(marker, { opacity: 0, duration: 0.3 }, '<')
+      .to({}, { duration: 0.8 }); // hold the finished manifesto
+  }
+</script>

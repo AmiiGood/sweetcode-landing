@@ -1,0 +1,667 @@
+---
+import type { Lang } from '../i18n/ui';
+import { services } from '../data/services';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = services[lang];
+// one accent per scene (the logo's palette)
+const accents = ['var(--green)', 'var(--lilac)', 'var(--yellow)', 'var(--coral)', 'var(--green)'];
+const keys = ['web', 'apps', 'software', 'ux', 'integraciones'];
+// diagonal 45° hatch used as texture inside accent blocks
+const hatch = (id: string) =>
+  `<pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.6" height="9" style="fill:var(--acc)"/></pattern>`;
+---
+
+<section class="services" id="servicios" aria-labelledby="services-title">
+  <div class="sv-stage">
+    <div class="wrap sv-inner">
+      <header class="sv-head">
+        <p class="sv-label mono">// {s.label}</p>
+        <h2 id="services-title" class="sv-title">{s.title}</h2>
+      </header>
+
+      <ol class="sv-scenes">
+        {s.items.map((item, i) => (
+          <li class="sv-scene" data-scene={keys[i]} style={`--acc:${accents[i]}`}>
+            <div class="sv-text">
+              <h3 class="sv-name">{item.name}</h3>
+              <p class="sv-desc">{item.desc}</p>
+            </div>
+            <div class="sv-art" aria-hidden="true">
+              {keys[i] === 'web' && (
+                <svg class="ill" viewBox="0 0 400 400">
+                  <defs set:html={hatch('h-web') + '<clipPath id="vp-web"><rect x="33" y="133" width="294" height="194"/></clipPath>'} />
+                  {/* back window */}
+                  <g class="layer back">
+                    <path class="shade" d="M134 34 H384 V236 L362 258 H134 Z" transform="translate(12 12)" />
+                    <path class="paper" d="M134 34 H384 V236 L362 258 H134 Z" />
+                    <path class="ln thin" d="M134 34 H384 V236 L362 258 H134 Z" />
+                    <path class="ln thin" d="M134 64 H384" />
+                    <rect class="dot" x="146" y="45" width="8" height="8" transform="rotate(45 150 49)" />
+                    <rect class="dot" x="162" y="45" width="8" height="8" transform="rotate(45 166 49)" />
+                    <path class="lt" d="M346 100 H372 M346 116 H366 M346 168 H372 M346 184 H360" />
+                  </g>
+                  {/* main window */}
+                  <g class="layer front">
+                    <path class="shade" d="M30 90 H330 V330 L306 354 H30 Z" transform="translate(14 14)" />
+                    <path class="paper" d="M30 90 H330 V330 L306 354 H30 Z" />
+                    <g clip-path="url(#vp-web)">
+                      <g class="scroller">
+                        <rect class="dot" x="47" y="146" width="11" height="11" transform="rotate(45 52.5 151.5)" />
+                        <path class="lt" d="M226 152 H246 M258 152 H278 M290 152 H310" />
+                        <rect class="hatchfill" x="48" y="172" width="150" height="80" style="fill:url(#h-web)" />
+                        <rect class="ln thin" x="48" y="172" width="150" height="80" />
+                        <rect class="ln thin" x="212" y="172" width="98" height="80" />
+                        <path class="ln thin" d="M212 252 L292 172" />
+                        <path class="lt" d="M48 276 H236 M48 294 H182" />
+                        <rect class="fa btn" x="48" y="310" width="84" height="22" />
+                        <rect class="ln thin" x="48" y="352" width="82" height="64" />
+                        <rect class="ln thin" x="140" y="352" width="82" height="64" />
+                        <rect class="ln thin" x="232" y="352" width="78" height="64" />
+                        <rect class="fa" x="140" y="352" width="82" height="20" />
+                        <path class="lt" d="M58 392 H112 M150 392 H200 M242 392 H292 M48 440 H230 M48 458 H160" />
+                      </g>
+                    </g>
+                    <path class="ln" d="M30 90 H330 V330 L306 354 H30 Z" />
+                    <path class="ln" d="M30 130 H330" />
+                    <rect class="pop dot" x="45" y="105" width="10" height="10" transform="rotate(45 50 110)" />
+                    <rect class="pop dot" x="65" y="105" width="10" height="10" transform="rotate(45 70 110)" />
+                    <rect class="pop dot" x="85" y="105" width="10" height="10" transform="rotate(45 90 110)" />
+                    <path class="lt" d="M118 110 H306" />
+                  </g>
+                  <g class="cur" transform="translate(290 300)"><rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" /></g>
+                </svg>
+              )}
+              {keys[i] === 'apps' && (
+                <svg class="ill" viewBox="0 0 400 400">
+                  <defs set:html={hatch('h-apps') + '<clipPath id="vp-apps"><rect x="104" y="88" width="128" height="222"/></clipPath>'} />
+                  <g class="layer front">
+                    <path class="shade" d="M124 30 H236 V340 L212 364 H100 V54 Z" transform="translate(14 14)" />
+                    <path class="paper" d="M124 30 H236 V340 L212 364 H100 V54 Z" />
+                    <g clip-path="url(#vp-apps)">
+                      <g class="feed">
+                        {[0, 1, 2, 3, 4, 5].map((k) => (
+                          <g class="card">
+                            {k % 3 === 0 && <rect class="hatchfill" x="112" y={96 + k * 54} width="112" height="42" style="fill:url(#h-apps)" />}
+                            <rect class="ln thin" x="112" y={96 + k * 54} width="112" height="42" />
+                            <rect class="dot" x="122" y={110 + k * 54} width="10" height="10" transform={`rotate(45 127 ${115 + k * 54})`} />
+                            <path class="lt" d={`M142 ${112 + k * 54} H206 M142 ${124 + k * 54} H184`} />
+                          </g>
+                        ))}
+                      </g>
+                    </g>
+                    <path class="ln" d="M124 30 H236 V340 L212 364 H100 V54 Z" />
+                    <path class="ln thin" d="M150 50 H186" />
+                    <path class="lt" d="M112 76 H168" />
+                    <path class="ln thin" d="M100 318 H236" />
+                    <rect class="pop fa" x="119" y="326" width="10" height="10" transform="rotate(45 124 331)" />
+                    <rect class="pop dot" x="147" y="326" width="10" height="10" transform="rotate(45 152 331)" />
+                    <rect class="pop dot" x="175" y="326" width="10" height="10" transform="rotate(45 180 331)" />
+                    <rect class="pop dot" x="203" y="326" width="10" height="10" transform="rotate(45 208 331)" />
+                  </g>
+                  {/* a card "lifted" out of the phone: the layers of the interface */}
+                  <path class="dash" d="M224 117 L262 155" />
+                  <g class="layer float">
+                    <rect class="shade" x="262" y="155" width="122" height="84" transform="translate(12 12)" />
+                    <rect class="paper" x="262" y="155" width="122" height="84" />
+                    <rect class="fa" x="262" y="155" width="122" height="22" />
+                    <rect class="ln thin" x="262" y="155" width="122" height="84" />
+                    <rect class="ln thin" x="276" y="196" width="42" height="20" />
+                    <rect class="fa tog-bg" x="276" y="196" width="42" height="20" />
+                    <g class="knob" transform="translate(287 206)"><rect class="dot" x="-6" y="-6" width="12" height="12" transform="rotate(45)" /></g>
+                    <path class="lt" d="M330 202 H370 M330 214 H356" />
+                  </g>
+                  <g class="pop notif" transform="translate(300 64)"><rect class="fa" x="-12" y="-12" width="24" height="24" transform="rotate(45)" /></g>
+                </svg>
+              )}
+              {keys[i] === 'software' && (
+                <svg class="ill" viewBox="0 0 400 400">
+                  <defs set:html={hatch('h-sw')} />
+                  <path class="ln con" d="M190 120 H210" />
+                  <path class="ln con" d="M190 270 H210" />
+                  <path class="ln con" d="M120 180 V200" />
+                  <path class="ln con" d="M280 180 V200" />
+                  <g class="mod m1" data-from="-60,-60">
+                    <rect class="shade" x="50" y="60" width="140" height="120" transform="translate(12 12)" />
+                    <rect class="paper" x="50" y="60" width="140" height="120" />
+                    <rect class="ln" x="50" y="60" width="140" height="120" />
+                    <path class="lt" d="M64 82 H120" />
+                    <rect class="bar dotfill" x="70" y="130" width="18" height="36" />
+                    <rect class="bar dotfill" x="98" y="110" width="18" height="56" />
+                    <rect class="bar fa" x="126" y="96" width="18" height="70" />
+                    <rect class="bar dotfill" x="154" y="122" width="18" height="44" />
+                  </g>
+                  <g class="mod m2" data-from="60,-60">
+                    <rect class="shade" x="210" y="60" width="140" height="120" transform="translate(12 12)" />
+                    <rect class="paper" x="210" y="60" width="140" height="120" />
+                    <rect class="ln" x="210" y="60" width="140" height="120" />
+                    <path class="lt" d="M224 82 H280" />
+                    <rect class="dot" x="226" y="104" width="10" height="10" transform="rotate(45 231 109)" />
+                    <rect class="fa" x="226" y="128" width="10" height="10" transform="rotate(45 231 133)" />
+                    <rect class="dot" x="226" y="152" width="10" height="10" transform="rotate(45 231 157)" />
+                    <path class="lt" d="M248 109 H330 M248 133 H316 M248 157 H324" />
+                  </g>
+                  <g class="mod m3" data-from="-60,60">
+                    <rect class="shade" x="50" y="200" width="140" height="140" transform="translate(12 12)" />
+                    <rect class="paper" x="50" y="200" width="140" height="140" />
+                    <rect class="ln" x="50" y="200" width="140" height="140" />
+                    <path class="lt" d="M64 222 H120" />
+                    <path class="ln thin acl" d="M66 314 L96 284 L120 308 L156 272 L176 292" />
+                    <path class="lt" d="M66 326 H176" />
+                  </g>
+                  <g class="mod m4" data-from="60,60">
+                    <rect class="shade" x="210" y="200" width="140" height="140" transform="translate(12 12)" />
+                    <rect class="paper" x="210" y="200" width="140" height="140" />
+                    <rect class="hatchfill" x="210" y="200" width="140" height="70" style="fill:url(#h-sw)" />
+                    <rect class="ln" x="210" y="200" width="140" height="140" />
+                    <path class="ln thin" d="M210 270 H350" />
+                    <rect class="ln thin" x="226" y="294" width="108" height="16" />
+                    <rect class="fa prog" x="226" y="294" width="64" height="16" />
+                  </g>
+                  <g class="pop hub" transform="translate(200 190)"><rect class="dot" x="-13" y="-13" width="26" height="26" transform="rotate(45)" /></g>
+                </svg>
+              )}
+              {keys[i] === 'ux' && (
+                <svg class="ill" viewBox="0 0 400 400">
+                  <defs set:html={hatch('h-ux')} />
+                  {/* the sketch: a sheet that ends up behind the final design */}
+                  <g class="sheet sketch">
+                    <rect class="paper" x="36" y="36" width="280" height="300" />
+                    <rect class="dash" x="36" y="36" width="280" height="300" />
+                    <rect class="dash" x="56" y="58" width="240" height="26" />
+                    <rect class="dash" x="56" y="104" width="112" height="112" />
+                    <path class="dash" d="M56 104 L168 216 M168 104 L56 216" />
+                    <path class="dash" d="M188 116 H292 M188 140 H272 M188 164 H284" />
+                    <rect class="dash" x="188" y="186" width="80" height="28" />
+                    <path class="dash" d="M56 248 H292 M56 272 H236" />
+                  </g>
+                  <g class="sheet final">
+                    <rect class="shade" x="72" y="72" width="296" height="300" transform="translate(12 12)" />
+                    <rect class="paper" x="72" y="72" width="296" height="300" />
+                    <g class="guides">
+                      <path class="guide" d="M112 72 V372 M184 72 V372 M256 72 V372 M328 72 V372" />
+                    </g>
+                    <path class="ln" d="M72 72 H368 V348 L344 372 H72 Z" />
+                    <path class="ln thin" d="M92 120 H348" />
+                    <rect class="dot" x="90" y="91" width="10" height="10" transform="rotate(45 95 96)" />
+                    <path class="lt" d="M276 96 H296 M306 96 H326" />
+                    <g class="imgbox">
+                      <rect class="hatchfill" x="92" y="140" width="128" height="112" style="fill:url(#h-ux)" />
+                      <rect class="ln thin" x="92" y="140" width="128" height="112" />
+                      <rect class="handle dot" x="214" y="246" width="12" height="12" />
+                    </g>
+                    <path class="lt" d="M240 152 H348 M240 176 H326 M240 200 H336" />
+                    <rect class="fa btn" x="240" y="222" width="84" height="28" />
+                    <path class="lt" d="M92 280 H348 M92 302 H280" />
+                    <rect class="pop swatch" x="94" y="326" width="16" height="16" transform="rotate(45 102 334)" style="fill:var(--coral)" />
+                    <rect class="pop swatch" x="124" y="326" width="16" height="16" transform="rotate(45 132 334)" style="fill:var(--yellow)" />
+                    <rect class="pop swatch" x="154" y="326" width="16" height="16" transform="rotate(45 162 334)" style="fill:var(--green)" />
+                    <rect class="pop swatch" x="184" y="326" width="16" height="16" transform="rotate(45 192 334)" style="fill:var(--lilac)" />
+                  </g>
+                  <g class="cur" transform="translate(350 380)"><rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" /></g>
+                </svg>
+              )}
+              {keys[i] === 'integraciones' && (
+                <svg class="ill" viewBox="0 0 400 400">
+                  <path class="ln wire" d="M200 164 V150 L150 100 H118" />
+                  <path class="ln wire" d="M200 164 V150 L250 100 H282" />
+                  <path class="ln wire" d="M200 236 V250 L150 300 H118" />
+                  <path class="ln wire" d="M200 236 V250 L250 300 H282" />
+                  {[
+                    { x: 60, y: 60, c: 'var(--coral)', g: 'M72 80 H106 V104 H72 Z M72 80 L89 94 L106 80' },
+                    { x: 282, y: 60, c: 'var(--yellow)', g: 'M296 104 V90 M308 104 V78 M320 104 V86 M332 104 V72' },
+                    { x: 60, y: 282, c: 'var(--lilac)', g: 'M74 298 H104 M74 310 H104 M74 322 H104' },
+                    { x: 282, y: 282, c: 'var(--green)', g: 'M294 296 H330 V326 H294 Z M294 306 H330 M306 296 V326 M318 296 V326' },
+                  ].map((t) => (
+                    <g class="pop tile">
+                      <rect class="shade" x={t.x} y={t.y} width="58" height="58" transform="translate(10 10)" />
+                      <rect class="paper" x={t.x} y={t.y} width="58" height="58" />
+                      <rect class="ln thin" x={t.x} y={t.y} width="58" height="58" />
+                      <path class="glyph" d={t.g} style={`stroke:${t.c}`} />
+                    </g>
+                  ))}
+                  <g class="pop hub" transform="translate(200 200)">
+                    <rect class="shade" x="-30" y="-30" width="60" height="60" transform="translate(10 10) rotate(45)" />
+                    <rect class="dot" x="-30" y="-30" width="60" height="60" transform="rotate(45)" />
+                    <rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" style="fill:var(--green)" />
+                  </g>
+                  <g class="packets"></g>
+                </svg>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="sv-progress" aria-hidden="true">
+        {s.items.map(() => <span class="sv-pip"></span>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    position: relative;
+  }
+  .sv-inner {
+    padding-block: clamp(96px, 12vw, 160px);
+  }
+  .sv-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .sv-title {
+    font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  /* ---- default layout (no JS / reduced motion): a vertical list of scenes ---- */
+  .sv-scenes {
+    list-style: none;
+    display: grid;
+    gap: clamp(56px, 8vw, 120px);
+    margin-top: clamp(48px, 6vw, 80px);
+  }
+  .sv-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+  }
+  .sv-name {
+    font-size: clamp(2rem, 3.8vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    max-width: 11ch;
+  }
+  .sv-desc {
+    margin-top: 22px;
+    max-width: 30ch;
+    color: var(--ink-soft);
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.6;
+  }
+  .sv-art {
+    display: flex;
+    justify-content: center;
+  }
+  .ill {
+    width: min(100%, 620px);
+    height: auto;
+    overflow: visible;
+  }
+  .sv-progress {
+    display: none;
+  }
+
+  /* ---- illustration language: thick navy strokes, 45° cuts and shadows, one accent ---- */
+  .ill :global(.ln) {
+    fill: none;
+    stroke: var(--navy);
+    stroke-width: 6;
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+  .ill :global(.ln.thin) {
+    stroke-width: 4;
+  }
+  .ill :global(.acl) {
+    stroke: var(--acc);
+    stroke-width: 5;
+  }
+  .ill :global(.lt) {
+    fill: none;
+    stroke: #cdc9de;
+    stroke-width: 4;
+  }
+  .ill :global(.dash) {
+    fill: none;
+    stroke: #b4afcc;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+  }
+  .ill :global(.guide) {
+    fill: none;
+    stroke: var(--acc);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 6;
+    opacity: 0;
+  }
+  .ill :global(.glyph) {
+    fill: none;
+    stroke-width: 4.5;
+    stroke-linejoin: miter;
+  }
+  .ill :global(.shade) {
+    fill: #e6e2f3;
+  }
+  .ill :global(.paper) {
+    fill: #fff;
+  }
+  .ill :global(.fa) {
+    fill: var(--acc);
+  }
+  .ill :global(.dot),
+  .ill :global(.dotfill),
+  .ill :global(.cur rect) {
+    fill: var(--navy);
+  }
+
+  /* ---- stage layout (JS): pinned, one scene at a time ---- */
+  .services.is-stage .sv-stage {
+    height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+  .services.is-stage .sv-inner {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding-block: clamp(84px, 10vh, 112px) clamp(24px, 4vh, 48px);
+  }
+  .services.is-stage .sv-scenes {
+    position: relative;
+    display: block;
+    margin: 0;
+  }
+  .services.is-stage .sv-scene {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .services.is-stage .ill {
+    width: min(100%, 620px, 66vh);
+  }
+  .services.is-stage .sv-progress {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .sv-pip {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--navy);
+    transform: rotate(45deg);
+    transition: background 0.4s, transform 0.4s var(--ease-out);
+  }
+  .sv-pip.on {
+    background: var(--navy);
+    transform: rotate(45deg) scale(1.25);
+  }
+
+  @media (max-width: 820px) {
+    .sv-scene {
+      grid-template-columns: 1fr;
+    }
+    .sv-art {
+      order: -1;
+    }
+    .services.is-stage .sv-scene {
+      align-content: center;
+      gap: 16px;
+    }
+    .services.is-stage .ill {
+      width: min(86vw, 44vh);
+    }
+    .sv-name {
+      max-width: none;
+    }
+    .sv-desc {
+      margin-top: 12px;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.querySelector<HTMLElement>('.services')!;
+  const stage = section.querySelector<HTMLElement>('.sv-stage')!;
+  const scenes = [...section.querySelectorAll<HTMLElement>('.sv-scene')];
+  const pips = [...section.querySelectorAll<HTMLElement>('.sv-pip')];
+
+  type Anim = gsap.core.Animation;
+  const ambient: Anim[] = [];
+  const stopAmbient = () => {
+    ambient.forEach((a) => a.kill());
+    ambient.length = 0;
+  };
+  const q = (el: Element, sel: string) => [...el.querySelectorAll<SVGElement>(sel)];
+  const loop = (a: Anim) => ambient.push(a);
+
+  if (!reduce) {
+    section.classList.add('is-stage');
+
+    // every scene's starting state ("not drawn yet")
+    function reset(scene: HTMLElement) {
+      const svg = scene.querySelector('svg')!;
+      gsap.killTweensOf(svg.querySelectorAll('*'));
+      gsap.set(q(svg, '.ln, .lt, .glyph'), { drawSVG: '0%' });
+      gsap.set(q(svg, '.pop'), { scale: 0, transformOrigin: '50% 50%' });
+      gsap.set(q(svg, '.shade, .paper, .fa, .hatchfill, .dot, .dotfill, .dash, .guide'), { opacity: 0 });
+      gsap.set(q(svg, '.cur, .layer, .mod, .sheet, .card'), { opacity: 0 });
+      gsap.set(q(svg, '.pop, .pop .dot, .pop .fa, .pop .shade, .pop .paper'), { opacity: 1 });
+      svg.querySelector('.packets')?.replaceChildren();
+      // moving parts go back to where they started
+      q(svg, '.cur, .knob, .scroller, .feed, .mod, .sheet, .float, .bar, .prog, .imgbox').forEach((el) => {
+        if (!el.dataset.init) {
+          el.dataset.init = '1';
+          el.dataset.x = String(gsap.getProperty(el, 'x'));
+          el.dataset.y = String(gsap.getProperty(el, 'y'));
+        }
+        gsap.set(el, { x: +el.dataset.x!, y: +el.dataset.y!, scaleX: 1, scaleY: 1 });
+      });
+    }
+
+    const reveal = (els: SVGElement[]) => gsap.to(els, { opacity: 1, duration: 0.4, ease: 'power1.out' });
+
+    // ---------- web: two layered windows; then the page scrolls and the cursor clicks ----------
+    function web(svg: SVGSVGElement, tl: gsap.core.Timeline) {
+      const back = svg.querySelector('.back')!;
+      const front = svg.querySelector('.front')!;
+      const scroller = svg.querySelector('.scroller')!;
+      const cur = svg.querySelector('.cur')!;
+      tl.to(back, { opacity: 1, duration: 0.01 })
+        .add(reveal(q(back, '.shade, .paper, .dot')))
+        .to(q(back, '.ln, .lt'), { drawSVG: '100%', duration: 0.7, stagger: 0.1 }, '<')
+        .to(front, { opacity: 1, duration: 0.01 }, '-=0.3')
+        .add(reveal(q(front, ':scope > .shade, :scope > .paper')), '<')
+        .to(q(front, ':scope > .ln'), { drawSVG: '100%', duration: 0.8, stagger: 0.15 }, '<')
+        .to(q(front, ':scope > .pop'), { scale: 1, duration: 0.3, stagger: 0.07, ease: 'back.out(3)' }, '-=0.2')
+        .to(q(front, ':scope > .lt'), { drawSVG: '100%', duration: 0.5 }, '<')
+        .add(reveal(q(scroller, '.dot, .hatchfill, .fa')), '-=0.1')
+        .to(q(scroller, '.ln, .lt'), { drawSVG: '100%', duration: 0.6, stagger: 0.05 }, '<')
+        .to(cur, { opacity: 1, duration: 0.2 })
+        .to(cur, { x: 92, y: 322, duration: 0.9, ease: 'power3.inOut' })
+        .to(cur, { scale: 0.7, transformOrigin: '50% 50%', duration: 0.1, yoyo: true, repeat: 1 })
+        .call(() => {
+          // life: the page scrolls down and back, the cursor wanders
+          loop(gsap.to(scroller, { y: -128, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1.2 }));
+          loop(gsap.to(cur, { x: 250, y: 240, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1.2 }));
+        });
+    }
+
+    // ---------- apps: phone with a scrolling feed + a card lifted out of it ----------
+    function apps(svg: SVGSVGElement, tl: gsap.core.Timeline) {
+      const front = svg.querySelector('.front')!;
+      const float = svg.querySelector('.float')!;
+      const feed = svg.querySelector('.feed')!;
+      const knob = svg.querySelector('.knob')!;
+      const togBg = svg.querySelector('.tog-bg')!;
+      tl.to(front, { opacity: 1, duration: 0.01 })
+        .add(reveal(q(front, ':scope > .shade, :scope > .paper')))
+        .to(q(front, ':scope > .ln'), { drawSVG: '100%', duration: 0.9, stagger: 0.12 }, '<')
+        .to(q(front, ':scope > .lt'), { drawSVG: '100%', duration: 0.4 }, '-=0.3')
+        .to(q(front, ':scope > .pop'), { scale: 1, duration: 0.3, stagger: 0.06, ease: 'back.out(3)' }, '<');
+      q(feed, '.card').forEach((card, i) => {
+        tl.fromTo(card, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, i === 0 ? '-=0.1' : '<0.1');
+        tl.to(q(card, '.ln, .lt'), { drawSVG: '100%', duration: 0.4 }, '<');
+        tl.to(q(card, '.dot, .hatchfill'), { opacity: 1, duration: 0.3 }, '<');
+      });
+      tl.to(q(svg, ':scope > .dash'), { opacity: 1, duration: 0.3 })
+        .fromTo(float, { opacity: 0, x: -40, y: -40 }, { opacity: 1, x: 0, y: 0, duration: 0.8, ease: 'expo.out' }, '<')
+        .add(reveal(q(float, '.shade, .paper, .fa:not(.tog-bg), .dot')), '<')
+        .to(q(float, '.ln, .lt'), { drawSVG: '100%', duration: 0.5 }, '<')
+        .to(q(svg, '.notif'), { scale: 1, duration: 0.4, ease: 'back.out(3)' })
+        .call(() => {
+          loop(gsap.to(feed, { y: -162, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 0.8 }));
+          loop(gsap.to(float, { y: -8, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+          loop(
+            gsap.timeline({ repeat: -1, repeatDelay: 1.4 })
+              .to(knob, { x: 307, duration: 0.45, ease: 'power3.inOut' })
+              .to(togBg, { opacity: 1, duration: 0.25 }, '<0.15')
+              .to(knob, { x: 287, duration: 0.45, ease: 'power3.inOut' }, '+=1.4')
+              .to(togBg, { opacity: 0, duration: 0.25 }, '<'),
+          );
+          loop(gsap.to(svg.querySelector('.notif'), { scale: 1.2, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1 }));
+        });
+    }
+
+    // ---------- software: four modules arrive, connect, and keep working / rearranging ----------
+    function software(svg: SVGSVGElement, tl: gsap.core.Timeline) {
+      const mods = q(svg, '.mod');
+      mods.forEach((mod, i) => {
+        const [fx, fy] = (mod.dataset.from ?? '0,0').split(',').map(Number);
+        tl.fromTo(mod, { opacity: 0, x: fx, y: fy }, { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'expo.out' }, i === 0 ? 0 : '<0.16');
+        tl.add(reveal(q(mod, '.shade, .paper, .dot, .dotfill, .fa, .hatchfill')), '<');
+        tl.to(q(mod, '.ln, .lt'), { drawSVG: '100%', duration: 0.6, stagger: 0.06 }, '<');
+      });
+      tl.to(q(svg, '.con'), { drawSVG: '100%', duration: 0.4, stagger: 0.08 }, '+=0.05')
+        .to(q(svg, '.hub'), { scale: 1, duration: 0.45, ease: 'back.out(3)' }, '-=0.1')
+        .call(() => {
+          // bars breathe, progress fills, and the top modules swap places every few seconds
+          q(svg, '.bar').forEach((bar, i) => {
+            loop(gsap.to(bar, { scaleY: 0.55 + Math.random() * 0.4, transformOrigin: '50% 100%', duration: 1 + i * 0.25, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+          });
+          loop(gsap.fromTo(svg.querySelector('.prog'), { scaleX: 0.2, transformOrigin: '0% 50%' }, { scaleX: 1.68, duration: 2.4, ease: 'power1.inOut', yoyo: true, repeat: -1 }));
+          const [m1, m2] = [svg.querySelector('.m1')!, svg.querySelector('.m2')!];
+          loop(
+            gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 1.5 })
+              .to(m1, { x: 160, duration: 0.8, ease: 'power3.inOut' })
+              .to(m2, { x: -160, duration: 0.8, ease: 'power3.inOut' }, '<')
+              .to([m1, m2], { x: 0, duration: 0.8, ease: 'power3.inOut' }, '+=2.2'),
+          );
+        });
+    }
+
+    // ---------- ux: the sketch sheet moves behind as the final design is drawn in front ----------
+    function ux(svg: SVGSVGElement, tl: gsap.core.Timeline) {
+      const sketch = svg.querySelector('.sketch')!;
+      const fin = svg.querySelector('.final')!;
+      const cur = svg.querySelector('.cur')!;
+      const imgbox = svg.querySelector('.imgbox')!;
+      tl.set(sketch, { opacity: 1, x: 36, y: 36 })
+        .add(reveal(q(sketch, '.paper, .dash')))
+        .to(sketch, { x: 0, y: 0, duration: 0.9, ease: 'power3.inOut' }, '+=0.5')
+        .to(fin, { opacity: 1, duration: 0.01 }, '<0.3')
+        .add(reveal(q(fin, ':scope > .shade, :scope > .paper')), '<')
+        .to(q(fin, '.ln'), { drawSVG: '100%', duration: 0.8, stagger: 0.12 }, '<')
+        .to(q(fin, '.lt'), { drawSVG: '100%', duration: 0.5, stagger: 0.06 }, '-=0.4')
+        .add(reveal(q(fin, '.dot, .hatchfill')), '<')
+        .to(q(fin, '.swatch'), { scale: 1, duration: 0.35, stagger: 0.08, ease: 'back.out(3)' }, '-=0.2')
+        .to(cur, { opacity: 1, duration: 0.2 })
+        .to(cur, { x: 282, y: 236, duration: 0.8, ease: 'power3.inOut' })
+        .to(cur, { scale: 0.7, transformOrigin: '50% 50%', duration: 0.1, yoyo: true, repeat: 1 })
+        .add(reveal(q(fin, '.btn')), '<')
+        .call(() => {
+          // the layout grid appears and the image snaps between grid columns, dragged by the cursor
+          loop(gsap.to(q(svg, '.guide'), { opacity: 1, duration: 0.6 }));
+          loop(
+            gsap.timeline({ repeat: -1, repeatDelay: 0.6 })
+              .to(cur, { x: 226, y: 258, duration: 0.6, ease: 'power2.inOut' })
+              .to(imgbox, { scaleX: 1.125, svgOrigin: '92 140', duration: 0.5, ease: 'back.out(2)' })
+              .to(cur, { x: 242, y: 258, duration: 0.5, ease: 'back.out(2)' }, '<')
+              .to(imgbox, { scaleX: 1, duration: 0.5, ease: 'back.out(2)' }, '+=1.2')
+              .to(cur, { x: 226, y: 258, duration: 0.5, ease: 'back.out(2)' }, '<'),
+          );
+        });
+    }
+
+    // ---------- integrations: tools wired to a hub; data travels and each tool pulses on arrival ----------
+    function integraciones(svg: SVGSVGElement, tl: gsap.core.Timeline) {
+      const wires = q(svg, '.wire') as SVGPathElement[];
+      const tiles = q(svg, '.tile');
+      const hub = svg.querySelector('.hub')!;
+      tl.to(hub, { scale: 1, duration: 0.5, ease: 'back.out(2.5)' })
+        .to(wires, { drawSVG: '100%', duration: 0.8, stagger: 0.12 }, '-=0.1')
+        .to(tiles, { scale: 1, duration: 0.45, stagger: 0.1, ease: 'back.out(3)' }, '-=0.5')
+        .to(q(svg, '.tile .ln, .glyph'), { drawSVG: '100%', duration: 0.5, stagger: 0.05 }, '<0.1')
+        .call(() => {
+          const layer = svg.querySelector('.packets')!;
+          const colors = ['var(--coral)', 'var(--yellow)', 'var(--lilac)', 'var(--green)'];
+          wires.forEach((w, i) => {
+            const len = w.getTotalLength();
+            const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            Object.entries({ width: '11', height: '11', x: '-5.5', y: '-5.5' }).forEach(([k, v]) => r.setAttribute(k, v));
+            r.style.fill = colors[i];
+            layer.appendChild(r);
+            const p = { t: 0 };
+            const place = () => {
+              const pt = w.getPointAtLength(p.t * len);
+              r.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(45)`);
+            };
+            place();
+            loop(
+              gsap.timeline({ repeat: -1, delay: i * 0.5, repeatDelay: 0.3 })
+                .to(p, { t: 1, duration: 1.3, ease: 'power1.inOut', onUpdate: place })
+                .to(tiles[i], { scale: 1.08, duration: 0.15, yoyo: true, repeat: 1, ease: 'power1.out' })
+                .to(p, { t: 0, duration: 1.3, ease: 'power1.inOut', onUpdate: place })
+                .to(hub, { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1, ease: 'power1.out' }),
+            );
+          });
+        });
+    }
+
+    const scenesFx: Record<string, (svg: SVGSVGElement, tl: gsap.core.Timeline) => void> = { web, apps, software, ux, integraciones };
+
+    let current = -1;
+    let drawing: gsap.core.Timeline | null = null;
+
+    function go(i: number) {
+      if (i === current) return;
+      const prev = scenes[current];
+      const next = scenes[i];
+      const dir = i > current ? 1 : -1;
+      current = i;
+      pips.forEach((p, k) => p.classList.toggle('on', k === i));
+      drawing?.kill();
+      stopAmbient();
+
+      if (prev) {
+        gsap.to(prev.querySelector('.sv-text'), { opacity: 0, y: -30 * dir, duration: 0.4, ease: 'power2.in', overwrite: true });
+        gsap.to(prev.querySelector('.sv-art'), { opacity: 0, duration: 0.35, overwrite: true, onComplete: () => { gsap.set(prev, { visibility: 'hidden' }); } });
+      }
+      reset(next);
+      gsap.set(next, { visibility: 'visible' });
+      gsap.fromTo(next.querySelector('.sv-text'), { opacity: 0, y: 30 * dir }, { opacity: 1, y: 0, duration: 0.7, delay: prev ? 0.3 : 0, ease: 'power3.out', overwrite: true });
+      gsap.set(next.querySelector('.sv-art'), { opacity: 1 });
+      const tl = gsap.timeline({ delay: prev ? 0.35 : 0.1, defaults: { ease: 'power2.inOut' } });
+      scenesFx[next.dataset.scene!](next.querySelector('svg')!, tl);
+      drawing = tl;
+    }
+
+    scenes.forEach((sc) => reset(sc));
+    ScrollTrigger.create({ trigger: section, start: 'top 55%', once: true, onEnter: () => go(0) });
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: () => `+=${scenes.length * 85}%`,
+      pin: stage,
+      onUpdate: (self) => {
+        const i = Math.min(scenes.length - 1, Math.floor(self.progress * scenes.length));
+        if (current !== -1) go(i);
+      },
+    });
+  }
+</script>

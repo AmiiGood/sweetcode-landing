@@ -1,0 +1,14 @@
+---
+// Full logo (symbol + wordmark), static. Recreated from the original artwork.
+import logo from '../data/logo.json';
+interface Props { class?: string; ink?: string; title?: string }
+const { class: cls, ink = logo.colors.navy, title = 'Sweet code' } = Astro.props;
+const col = (c: string) => (c === 'navy' ? ink : (logo.colors as Record<string, string>)[c]);
+const [x, y, x2, y2] = logo.viewBoxFull;
+---
+<svg class={cls} viewBox={`${x} ${y} ${x2 - x} ${y2 - y}`} role="img" aria-label={title}>
+  <g transform={logo.transform} fill="none" stroke-width={logo.stroke}>
+    {logo.symbol.map((p) => <path d={p.d} stroke={col(p.c)} />)}
+  </g>
+  {logo.letters.map((l) => <path d={l.d} fill={col(l.color)} />)}
+</svg>

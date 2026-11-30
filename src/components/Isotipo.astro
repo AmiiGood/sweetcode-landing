@@ -1,0 +1,23 @@
+---
+// Animated symbol. Each piece = <g class="piece" data-piece> (mouse parallax)
+//   > <path class="stroke"> (intro draw + scroll "decompile").
+// Pieces live inside the 45°-rotated construction frame of the original logo.
+import logo from '../data/logo.json';
+interface Props { class?: string; ink?: string }
+const { class: cls, ink } = Astro.props;
+const C = { ...(logo.colors as Record<string, string>), ...(ink ? { navy: ink } : {}) };
+const [x, y, x2, y2] = logo.viewBoxSymbol;
+const pad = 4;
+// draw order matters for overlaps: brackets, line, hook, dot
+const order = ['corchete-izq', 'corchete-der', 'linea-s', 'gancho-verde', 'punto'];
+const pieces = order.map((id) => logo.symbol.find((p) => p.id === id)!);
+---
+<svg class={cls} viewBox={`${x - pad} ${y - pad} ${x2 - x + pad * 2} ${y2 - y + pad * 2}`} overflow="visible" role="img" aria-label="Sweet code">
+  <g transform={logo.transform} fill="none" stroke-width={logo.stroke} stroke-linecap="butt" stroke-linejoin="miter">
+    {pieces.map((p) => (
+      <g class="piece" data-piece={p.id}>
+        <path class="stroke" d={p.d} stroke={C[p.c]} />
+      </g>
+    ))}
+  </g>
+</svg>

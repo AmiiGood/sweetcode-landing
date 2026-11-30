@@ -1,0 +1,166 @@
+---
+import logo from '../data/logo.json';
+import { type Lang, useT } from '../i18n/ui';
+import { channel } from '../data/contact';
+import { portfolioVisible } from '../data/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const linkedin = channel('linkedin');
+const instagram = channel('instagram');
+const privacy = channel('privacyUrl');
+const year = new Date().getFullYear();
+const C = { ...(logo.colors as Record<string, string>), navy: '#FFFFFF' };
+const [x, y, x2, y2] = logo.viewBoxFull;
+---
+
+<footer class="footer" data-theme="dark">
+  <div class="wrap">
+    <div class="ft-top">
+      <nav aria-label={t('footer.nav')}>
+        <ul class="ft-links">
+          <li><a href="#servicios">{t('nav.services')}</a></li>
+          {portfolioVisible && <li><a href="#portafolio">{t('nav.work')}</a></li>}
+          <li><a href="#contacto">{t('nav.contact')}</a></li>
+        </ul>
+      </nav>
+      {(linkedin || instagram) && (
+        <ul class="ft-social">
+          {linkedin && <li><a href={linkedin} target="_blank" rel="noopener">LinkedIn<span aria-hidden="true">↗</span></a></li>}
+          {instagram && <li><a href={instagram} target="_blank" rel="noopener">Instagram<span aria-hidden="true">↗</span></a></li>}
+        </ul>
+      )}
+    </div>
+
+    <!-- the full logo, edge to edge -->
+    <svg class="ft-mark" viewBox={`${x} ${y} ${x2 - x} ${y2 - y}`} role="img" aria-label="Sweet code" overflow="visible">
+      <g transform={logo.transform} fill="none" stroke-width={logo.stroke}>
+        {logo.symbol.map((p) => <path class="ft-piece" data-piece={p.id} d={p.d} stroke={C[p.c]} />)}
+      </g>
+      {logo.letters.map((l) => <path class="ft-letter" d={l.d} fill={C[l.color]} />)}
+    </svg>
+
+    <div class="ft-bar mono">
+      <span>© {year} Sweet Code</span>
+      {privacy && <a href={privacy}>{t('footer.privacy')}</a>}
+      <button type="button" class="ft-up">↑ {t('footer.top')}</button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy);
+    color: #fff;
+    padding-block: 0 28px;
+  }
+  .ft-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-block: 36px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .ft-links,
+  .ft-social {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .ft-social a {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .ft-social span {
+    color: var(--green);
+  }
+  .ft-mark {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-block: clamp(32px, 6vw, 96px) clamp(32px, 5vw, 72px);
+  }
+  .ft-letter {
+    cursor: default;
+  }
+  .ft-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    color: #8f88b8;
+  }
+  .ft-bar a:hover,
+  .ft-up:hover {
+    color: #fff;
+  }
+  .ft-up {
+    color: #8f88b8;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  @media (max-width: 560px) {
+    .ft-links,
+    .ft-social {
+      gap: 20px;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const footer = document.querySelector<HTMLElement>('.footer')!;
+  const letters = [...footer.querySelectorAll<SVGPathElement>('.ft-letter')];
+  const piece = (id: string) => footer.querySelector<SVGPathElement>(`[data-piece="${id}"]`)!;
+
+  // back to top, smoothly
+  footer.querySelector('.ft-up')!.addEventListener('click', () => {
+    const lenis = (window as any).__lenis;
+    if (lenis) lenis.scrollTo(0, { duration: 2.2 });
+    else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  if (!reduce) {
+    const c = Math.SQRT1_2;
+    const loc = (sx: number, sy: number) => ({ x: (sx + sy) * c, y: (sy - sx) * c });
+
+    // entrance: the symbol assembles, the letters rise one by one
+    gsap.set(piece('linea-s'), { drawSVG: '0% 0%' });
+    gsap.set(piece('gancho-verde'), { drawSVG: '0% 0%' });
+    gsap.set(piece('corchete-izq'), { opacity: 0, ...loc(-40, 0) });
+    gsap.set(piece('corchete-der'), { opacity: 0, ...loc(40, 0) });
+    gsap.set(piece('punto'), { opacity: 0 });
+    gsap.set(letters, { opacity: 0, y: 60 });
+
+    gsap.timeline({ scrollTrigger: { trigger: footer.querySelector('.ft-mark'), start: 'top 85%', once: true }, defaults: { ease: 'power3.out' } })
+      .to(piece('linea-s'), { drawSVG: '0% 100%', duration: 1, ease: 'power2.inOut' })
+      .to(piece('gancho-verde'), { drawSVG: '0% 100%', duration: 0.7, ease: 'power2.inOut' }, '-=0.4')
+      .to([piece('corchete-izq'), piece('corchete-der')], { opacity: 1, x: 0, y: 0, duration: 0.8, ease: 'expo.out' }, '-=0.3')
+      .to(piece('punto'), { opacity: 1, duration: 0.2 }, '-=0.2')
+      .to(letters, { opacity: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, '-=0.9');
+
+    // a little jump for every letter the mouse touches
+    letters.forEach((l) => {
+      l.addEventListener('pointerenter', () => {
+        if (gsap.isTweening(l)) return;
+        gsap.timeline()
+          .to(l, { y: -26, duration: 0.22, ease: 'power2.out' })
+          .to(l, { y: 0, duration: 0.6, ease: 'bounce.out' });
+      });
+    });
+  }
+</script>

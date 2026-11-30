@@ -1,0 +1,390 @@
+---
+import Isotipo from './Isotipo.astro';
+import { type Lang, useT } from '../i18n/ui';
+import { services } from '../data/services';
+import { contact, channel, formEnabled, previewMode } from '../data/contact';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const email = channel('email');
+const whatsapp = channel('whatsapp');
+const calendar = channel('calendar');
+const waLink = whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t('contact.wa.text'))}` : '';
+const calLabel = calendar.replace(/^https?:\/\/(www\.)?/, '');
+const hasDirect = !!(email || whatsapp || calendar);
+---
+
+<section class="contact" id="contacto" data-theme="dark" aria-labelledby="contact-title">
+  <div class="wrap">
+    <!-- the finale: the logo writes itself again and the dot lands as the full stop -->
+    <div class="c-hero">
+      <div class="c-mark" aria-hidden="true"><Isotipo class="c-iso" ink="#FFFFFF" /></div>
+      <p class="c-label mono">// {t('contact.label')}</p>
+      <h2 id="contact-title" class="c-title">{t('contact.title')}</h2>
+      <p class="c-sub">{t('contact.subtitle')}</p>
+    </div>
+
+    <div class:list={['c-grid', { single: !hasDirect || !formEnabled }]}>
+      {hasDirect && (
+        <div class="c-direct">
+          <p class="c-h mono">// {t('contact.direct')}</p>
+          <ul class="c-channels">
+            {email && (
+              <li>
+                <a href={`mailto:${email}`} class="c-ch">
+                  <span class="c-ch-k mono">{t('contact.email')}</span>
+                  <span class="c-ch-v">{email}</span>
+                  <span class="c-ch-a" aria-hidden="true">→</span>
+                </a>
+              </li>
+            )}
+            {whatsapp && (
+              <li>
+                <a href={waLink} class="c-ch" target="_blank" rel="noopener">
+                  <span class="c-ch-k mono">{t('contact.whatsapp')}</span>
+                  <span class="c-ch-v">{whatsapp}</span>
+                  <span class="c-ch-a" aria-hidden="true">→</span>
+                </a>
+              </li>
+            )}
+            {calendar && (
+              <li>
+                <a href={calendar} class="c-ch" target="_blank" rel="noopener">
+                  <span class="c-ch-k mono">{t('contact.calendar')}</span>
+                  <span class="c-ch-v">{t('contact.calendar.cta')}</span>
+                  <span class="c-ch-a" aria-hidden="true">→</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {formEnabled && (
+        <form class="c-form" action={contact.formEndpoint || undefined} method="post" data-endpoint={contact.formEndpoint} data-preview={previewMode ? '1' : undefined} novalidate>
+          <p class="c-h mono">// {t('form.title')}</p>
+          <div class="f-row two">
+            <label class="f-field"><span class="mono">{t('form.name')}</span><input id="f-name" name="name" type="text" autocomplete="name" required /></label>
+            <label class="f-field"><span class="mono">{t('form.email')}</span><input id="f-email" name="email" type="email" autocomplete="email" required /></label>
+          </div>
+          <div class="f-row two">
+            <label class="f-field"><span class="mono">{t('form.company')}</span><input id="f-company" name="company" type="text" autocomplete="organization" /></label>
+            <label class="f-field">
+              <span class="mono">{t('form.service')}</span>
+              <select id="f-service" name="service">
+                {services[lang].items.map((sv) => <option>{sv.name}</option>)}
+                <option>{t('form.other')}</option>
+              </select>
+            </label>
+          </div>
+          <label class="f-field"><span class="mono">{t('form.message')}</span><textarea id="f-message" name="message" rows="4" required></textarea></label>
+          <input type="text" name="_gotcha" class="f-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="f-foot">
+            <button type="submit" class="f-submit" data-cursor="inset">{t('form.submit')}<span aria-hidden="true">→</span></button>
+            <p class="f-privacy">{t('form.privacy')}</p>
+          </div>
+          <p class="f-status" role="status" aria-live="polite" data-ok={t('form.ok')} data-error={t('form.error')} data-preview-msg={t('form.preview')} data-sending={t('form.sending')}></p>
+        </form>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--navy);
+    color: #fff;
+    padding-block: clamp(96px, 12vw, 160px) clamp(80px, 10vw, 140px);
+    overflow: hidden;
+  }
+
+  /* ---------- finale ---------- */
+  .c-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: clamp(72px, 9vw, 128px);
+  }
+  .c-mark {
+    width: min(64vw, 380px);
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  .c-mark :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .c-label {
+    font-size: 13px;
+    color: #8f88b8;
+    margin-bottom: 20px;
+  }
+  .c-title {
+    font-size: clamp(2.4rem, 6vw, 5.8rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+  .c-sub {
+    margin-top: 24px;
+    max-width: 44ch;
+    color: #b9b4d6;
+    font-size: clamp(1.02rem, 1.3vw, 1.2rem);
+    line-height: 1.6;
+  }
+
+  /* ---------- channels + form ---------- */
+  .c-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(48px, 7vw, 120px);
+    align-items: start;
+  }
+  .c-grid.single {
+    grid-template-columns: minmax(0, 720px);
+    justify-content: center;
+  }
+  .c-h {
+    font-size: 13px;
+    color: #8f88b8;
+    margin-bottom: 20px;
+  }
+  .c-channels {
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .c-ch {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    padding-block: 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .c-ch-k {
+    font-size: 12px;
+    color: #8f88b8;
+    margin-bottom: 6px;
+  }
+  .c-ch-v {
+    grid-row: 2;
+    font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-break: break-word;
+  }
+  .c-ch-a {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    font-size: 1.4rem;
+    transition: transform 0.4s var(--ease-out), color 0.3s;
+  }
+  .c-ch:hover .c-ch-a {
+    transform: translateX(6px);
+    color: var(--green);
+  }
+
+  .c-form {
+    display: grid;
+    gap: 22px;
+  }
+  .f-row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .f-field {
+    display: grid;
+    gap: 8px;
+  }
+  .f-field > span {
+    font-size: 12px;
+    color: #8f88b8;
+  }
+  .f-field input,
+  .f-field select,
+  .f-field textarea {
+    font: inherit;
+    font-size: 1.05rem;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+    padding: 10px 0;
+    border-radius: 0;
+    outline: none;
+    transition: border-color 0.3s;
+    color-scheme: dark;
+    width: 100%;
+  }
+  .f-field textarea {
+    resize: vertical;
+    min-height: 110px;
+  }
+  .f-field select option {
+    background: var(--navy);
+  }
+  .f-field input:focus,
+  .f-field select:focus,
+  .f-field textarea:focus {
+    border-color: var(--green);
+  }
+  .f-field.invalid input,
+  .f-field.invalid textarea {
+    border-color: var(--coral);
+  }
+  .f-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .f-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 8px;
+  }
+  .f-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 28px;
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 15px;
+    border: 1.5px solid #fff;
+    transition: background 0.3s, color 0.3s;
+  }
+  .f-submit:hover {
+    background: transparent;
+    color: #fff;
+  }
+  .f-submit:disabled {
+    opacity: 0.6;
+  }
+  .f-privacy {
+    font-size: 13px;
+    color: #8f88b8;
+  }
+  .f-status {
+    min-height: 1.4em;
+    font-size: 15px;
+  }
+  .f-status.ok {
+    color: var(--green);
+  }
+  .f-status.error {
+    color: var(--coral);
+  }
+  .f-status.preview {
+    color: var(--yellow);
+  }
+
+  @media (max-width: 860px) {
+    .c-grid {
+      grid-template-columns: 1fr;
+    }
+    .f-row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { SplitText } from 'gsap/SplitText';
+
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, SplitText);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.querySelector<HTMLElement>('.contact')!;
+
+  // ---------- finale: the logo writes itself again; the dot falls in as the full stop ----------
+  if (!reduce) {
+    const stroke = (id: string) => section.querySelector<SVGPathElement>(`[data-piece="${id}"] .stroke`)!;
+    const P = { izq: stroke('corchete-izq'), der: stroke('corchete-der'), linea: stroke('linea-s'), gancho: stroke('gancho-verde'), punto: stroke('punto') };
+    const c = Math.SQRT1_2;
+    const loc = (sx: number, sy: number) => ({ x: (sx + sy) * c, y: (sy - sx) * c });
+    const title = section.querySelector<HTMLElement>('.c-title')!;
+    const after = section.querySelectorAll('.c-label, .c-sub');
+
+    gsap.set(P.linea, { drawSVG: '0% 0%' });
+    gsap.set(P.gancho, { drawSVG: '0% 0%' });
+    gsap.set(P.izq, { opacity: 0, ...loc(-60, 0) });
+    gsap.set(P.der, { opacity: 0, ...loc(60, 0) });
+    gsap.set(P.punto, { opacity: 0, ...loc(0, -320) });
+    gsap.set(after, { opacity: 0, y: 16 });
+
+    document.fonts.ready.then(() => {
+      const split = SplitText.create(title, { type: 'words', aria: 'auto' });
+      gsap.set(split.words, { opacity: 0, y: 24 });
+
+      gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 55%', once: true }, defaults: { ease: 'power3.out' } })
+        // the line comes back, written toward the place where the dot will land
+        .to(P.linea, { drawSVG: '0% 100%', duration: 1.3, ease: 'power2.inOut' })
+        .to(P.gancho, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut' }, '-=0.45')
+        .to([P.izq, P.der], { opacity: 1, x: 0, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.35')
+        // the full stop
+        .set(P.punto, { opacity: 1 }, '-=0.2')
+        .to(P.punto, { x: 0, y: 0, duration: 0.9, ease: 'bounce.out' }, '<')
+        .to(P.punto, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.22 }, '+=0.15')
+        .set(P.punto, { opacity: 1 })
+        .to(split.words, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07 }, '-=0.9')
+        .to(after, { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 }, '-=0.4');
+    });
+  }
+
+  // ---------- form ----------
+  const form = section.querySelector<HTMLFormElement>('.c-form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.f-status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.f-submit')!;
+    const say = (kind: 'ok' | 'error' | 'preview' | '', text: string) => {
+      status.className = `f-status ${kind}`;
+      status.textContent = text;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // simple validation: required fields and a plausible email
+      let valid = true;
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+        const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+        el.closest('.f-field')?.classList.toggle('invalid', bad);
+        if (bad) valid = false;
+      });
+      if (!valid) return;
+
+      if (form.dataset.preview && !form.dataset.endpoint) {
+        say('preview', status.dataset.previewMsg!);
+        return;
+      }
+      submit.disabled = true;
+      say('', status.dataset.sending!);
+      try {
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        say('ok', status.dataset.ok!);
+      } catch {
+        say('error', status.dataset.error!);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

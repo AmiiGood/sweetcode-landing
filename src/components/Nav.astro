@@ -1,0 +1,152 @@
+---
+import LogoFull from './LogoFull.astro';
+import { languages, type Lang, useT } from '../i18n/ui';
+import { portfolioVisible } from '../data/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<header class="nav" data-intro>
+  <div class="wrap nav-inner">
+    <a href={`/${lang}/`} class="nav-logo" aria-label="Sweet code">
+      <LogoFull class="logo-light" />
+      <LogoFull class="logo-dark" ink="#FFFFFF" />
+    </a>
+    <nav aria-label="Principal">
+      <ul class="nav-links">
+        <li><a href="#servicios">{t('nav.services')}</a></li>
+        {portfolioVisible && <li><a href="#portafolio">{t('nav.work')}</a></li>}
+        <li><a href="#contacto">{t('nav.contact')}</a></li>
+      </ul>
+    </nav>
+    <div class="lang mono" role="group" aria-label="Idioma / Language">
+      {Object.keys(languages).map((l) => (
+        <a href={`/${l}/`} hreflang={l} aria-current={l === lang ? 'true' : undefined} class:list={{ on: l === lang }}>{l.toUpperCase()}</a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding-block: 22px;
+    transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+  }
+  .nav.scrolled {
+    background: color-mix(in srgb, var(--paper) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding-block: 14px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .nav-logo {
+    display: grid;
+  }
+  .nav-logo :global(svg) {
+    grid-area: 1 / 1;
+    height: 30px;
+    width: auto;
+    transition: opacity 0.35s;
+  }
+  .nav-logo :global(.logo-dark) {
+    opacity: 0;
+  }
+  /* over dark sections the bar turns navy */
+  .nav.on-dark {
+    color: #fff;
+  }
+  .nav.on-dark.scrolled {
+    background: color-mix(in srgb, var(--navy) 88%, transparent);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .nav.on-dark .nav-logo :global(.logo-light) {
+    opacity: 0;
+  }
+  .nav.on-dark .nav-logo :global(.logo-dark) {
+    opacity: 1;
+  }
+  .nav.on-dark .lang {
+    border-color: #fff;
+  }
+  .nav.on-dark .lang a.on {
+    background: #fff;
+    color: var(--navy);
+  }
+  nav {
+    margin-left: auto;
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .nav-links a {
+    position: relative;
+    padding-block: 6px;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .lang {
+    display: flex;
+    gap: 2px;
+    font-size: 13px;
+    border: 1.5px solid var(--navy);
+  }
+  .lang a {
+    padding: 5px 9px;
+  }
+  .lang a.on {
+    background: var(--navy);
+    color: #fff;
+  }
+  @media (max-width: 760px) {
+    nav {
+      display: none;
+    }
+    .lang {
+      margin-left: auto;
+    }
+    .nav-logo :global(svg) {
+      height: 24px;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector('.nav')!;
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+    // what is right under the bar? (dark sections are marked data-theme="dark")
+    const y = nav.getBoundingClientRect().bottom - 4;
+    const under = document.elementsFromPoint(window.innerWidth / 2, y).find((el) => !nav.contains(el));
+    nav.classList.toggle('on-dark', !!under?.closest('[data-theme="dark"]'));
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+</script>
