@@ -2,7 +2,7 @@
 
 Landing page de Sweet Code, en español e inglés. Hecha con [Astro](https://astro.build), animaciones con [GSAP](https://gsap.com) y scroll suave con [Lenis](https://lenis.darkroom.engineering).
 
-![Intro del hero](docs/hero-intro.gif)
+![Hero con el logo en 3D](docs/hero-3d.gif)
 
 ## Requisitos
 
