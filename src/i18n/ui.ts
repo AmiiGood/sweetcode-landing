@@ -52,6 +52,12 @@ export const ui = {
     'footer.top': 'Volver al inicio',
     'footer.privacy': 'Aviso de privacidad',
     'footer.nav': 'Pie de página',
+    'cmd.open': 'Abrir terminal',
+    'cmd.placeholder': 'Escribe un comando… prueba «ayuda»',
+    'cmd.title': 'sweet ~ terminal',
+    'cmd.welcome': 'Bienvenido a la terminal de Sweet Code. Escribe «ayuda» para ver los comandos.',
+    'cmd.notfound': 'Comando no encontrado: {x}. Escribe «ayuda».',
+    'cmd.hint': '↑↓ elegir · Tab completar · Enter ejecutar · Esc cerrar',
   },
   en: {
     'meta.title': 'Sweet Code · Custom software development',
@@ -101,6 +107,12 @@ export const ui = {
     'footer.top': 'Back to top',
     'footer.privacy': 'Privacy notice',
     'footer.nav': 'Footer',
+    'cmd.open': 'Open terminal',
+    'cmd.placeholder': 'Type a command… try “help”',
+    'cmd.title': 'sweet ~ terminal',
+    'cmd.welcome': 'Welcome to the Sweet Code terminal. Type “help” to see the commands.',
+    'cmd.notfound': 'Command not found: {x}. Type “help”.',
+    'cmd.hint': '↑↓ select · Tab complete · Enter run · Esc close',
   },
 } as const;
 

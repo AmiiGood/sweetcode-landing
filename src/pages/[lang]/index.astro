@@ -5,6 +5,7 @@ import Hero from '../../components/Hero.astro';
 import Manifesto from '../../components/Manifesto.astro';
 import Services from '../../components/Services.astro';
 import Portfolio from '../../components/Portfolio.astro';
+import Builder from '../../components/Builder.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
 import { languages, type Lang } from '../../i18n/ui';
@@ -22,6 +23,7 @@ const lang = Astro.params.lang as Lang;
     <Manifesto lang={lang} />
     <Services lang={lang} />
     <Portfolio lang={lang} />
+    <Builder lang={lang} />
     <Contact lang={lang} />
   </main>
   <Footer lang={lang} />

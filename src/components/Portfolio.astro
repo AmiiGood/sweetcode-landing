@@ -332,15 +332,15 @@ const items = showEmptySlots ? projects : completeProjects;
     gsap.set(shadow, { transform: 'none', xPercent: 0, yPercent: 0, opacity: 0 });
     gsap.set([paper], { opacity: 0 });
     gsap.set(lines, { drawSVG: '0%' });
-    gsap.set(dots, { scale: 0, transformOrigin: '50% 50%' });
+    if (dots.length) gsap.set(dots, { scale: 0, transformOrigin: '50% 50%' });
     gsap.set(wipe, { clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%)' });
     gsap.set(info, { opacity: 0, y: 24 });
 
-    gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 78%', once: true }, defaults: { ease: 'power3.inOut' } })
+    const tl = gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 78%', once: true }, defaults: { ease: 'power3.inOut' } })
       .to(paper, { opacity: 1, duration: 0.4, ease: 'power1.out' })
-      .to(lines, { drawSVG: '100%', duration: 1, stagger: 0.12 }, '<')
-      .to(dots, { scale: 1, duration: 0.3, stagger: 0.06, ease: 'back.out(3)' }, '-=0.4')
-      .to(shadow, { opacity: 1, ...shadowTo, duration: 0.8, ease: 'expo.out' }, '-=0.3')
+      .to(lines, { drawSVG: '100%', duration: 1, stagger: 0.12 }, '<');
+    if (dots.length) tl.to(dots, { scale: 1, duration: 0.3, stagger: 0.06, ease: 'back.out(3)' }, '-=0.4');
+    tl.to(shadow, { opacity: 1, ...shadowTo, duration: 0.8, ease: 'expo.out' }, '-=0.3')
       .to(wipe, { clipPath: 'polygon(0% 0%, 200% 0%, 0% 200%)', duration: 1.1 }, '<')
       .to(info, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, '-=0.8');
   });

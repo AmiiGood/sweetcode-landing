@@ -22,7 +22,8 @@ const t = useT(lang);
 
     <div class="hero-mark">
       <button class="mark-btn" type="button" aria-label={t('hero.logo')}>
-        <Isotipo class="iso" />
+        <!-- 3D logo (WebGL) is mounted here; the flat SVG stays as the fallback -->
+        <span class="mark-stage"><Isotipo class="iso" /></span>
       </button>
     </div>
   </div>
@@ -165,6 +166,21 @@ const t = useT(lang);
     width: min(100%, 560px);
     padding: 0;
   }
+  .mark-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.25;
+  }
+  .mark-stage :global(.logo3d) {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+  }
+  .mark-stage.is-3d :global(svg.iso) {
+    visibility: hidden;
+  }
   .mark-btn :global(svg) {
     width: 100%;
     height: auto;
@@ -228,8 +244,12 @@ const t = useT(lang);
   import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
   import { SplitText } from 'gsap/SplitText';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import logo from '../data/logo.json';
+  import type { Logo3D } from '../scripts/logo3d';
 
   gsap.registerPlugin(DrawSVGPlugin, SplitText, ScrollTrigger);
+  let L3: Logo3D | null = null;
+  const stage = document.querySelector<HTMLElement>('.hero .mark-stage')!;
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector<HTMLElement>('.hero')!;
@@ -265,6 +285,17 @@ const t = useT(lang);
       return;
     }
 
+    // ---------- the 3D logo, when the device can render it ----------
+    try {
+      const mod = await import('../scripts/logo3d');
+      if (mod.webglAvailable()) {
+        L3 = mod.createLogo3D(stage, logo.colors);
+        stage.classList.add('is-3d');
+      }
+    } catch {
+      L3 = null;
+    }
+
     // ---------- prepare ----------
     const split = SplitText.create(title, { type: 'words,chars', charsClass: 'ch', aria: 'auto' });
     const chars = split.chars as HTMLElement[];
@@ -293,17 +324,22 @@ const t = useT(lang);
     // ---------- intro timeline ----------
     const tl = gsap.timeline({ delay: 0.15, defaults: { ease: 'power3.out' } });
 
-    // 1. the dot blinks like a cursor
-    tl.set(P.punto, { opacity: 1 })
-      .to(P.punto, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.17 })
-      .set(P.punto, { opacity: 1 })
-      // 2. ...and "emits" the line, which is written backwards from the dot
-      .to(P.linea, { drawSVG: '0% 100%', duration: 1.25, ease: 'power2.inOut' })
-      // 3. the green hook is written
-      .to(P.gancho, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut' }, '-=0.45')
-      // 4. the brackets close in
-      .to([P.izq, P.der], { opacity: 1, x: 0, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.35')
-      .to(nav, { opacity: 1, y: 0, duration: 0.8 }, '<')
+    if (L3) {
+      // same choreography, in 3D: the dot blinks, the line is written out of it, hook, brackets
+      L3.intro(tl);
+    } else {
+      // 1. the dot blinks like a cursor
+      tl.set(P.punto, { opacity: 1 })
+        .to(P.punto, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.17 })
+        .set(P.punto, { opacity: 1 })
+        // 2. ...and "emits" the line, which is written backwards from the dot
+        .to(P.linea, { drawSVG: '0% 100%', duration: 1.25, ease: 'power2.inOut' })
+        // 3. the green hook is written
+        .to(P.gancho, { drawSVG: '0% 100%', duration: 0.8, ease: 'power2.inOut' }, '-=0.45')
+        // 4. the brackets close in
+        .to([P.izq, P.der], { opacity: 1, x: 0, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.35');
+    }
+    tl.to(nav, { opacity: 1, y: 0, duration: 0.8 }, '<')
       .to(hero.querySelector('.eyebrow'), { opacity: 1, y: 0, duration: 0.6 }, '<0.1');
 
     // 5. the headline is typed, with the caret and the status bar column following along
@@ -327,6 +363,7 @@ const t = useT(lang);
 
   // ---------- interactions after the intro ----------
   function afterIntro() {
+    if (L3) return afterIntro3D(L3);
     // mouse parallax: each piece floats at its own depth
     const depth: Record<string, number> = { 'corchete-izq': 9, 'corchete-der': 9, 'linea-s': 3.5, 'gancho-verde': 6, punto: 12 };
     const movers = Object.entries(depth).map(([id, d]) => ({
@@ -372,6 +409,28 @@ const t = useT(lang);
       .to(P.punto, { ...loc(0, 260), ease: 'power1.in' }, 0)
       .to([P.izq, P.der, P.linea, P.gancho], { opacity: 0.12, ease: 'none' }, 0);
     gsap.to(hero.querySelector('.hero-copy'), { y: -80, opacity: 0, ease: 'none', scrollTrigger: { ...st, start: '10% top' } });
+  }
+
+  // ---------- interactions for the 3D logo ----------
+  function afterIntro3D(l3: Logo3D) {
+    if (window.matchMedia('(pointer: fine)').matches) {
+      window.addEventListener('pointermove', (e) => l3.pointer(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5));
+    }
+    let busy = false;
+    const recompile = () => {
+      if (busy) return;
+      busy = true;
+      l3.recompile().eventCallback('onComplete', () => { busy = false; });
+    };
+    hero.querySelector('.mark-btn')!.addEventListener('click', recompile);
+    window.addEventListener('sc:logo', recompile);
+    // leaving the hero: the logo opens into an exploded view of its layers
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 };
+    ScrollTrigger.create({ ...st, onUpdate: (self) => l3.scroll(self.progress) });
+    gsap.to(l3.canvas, { opacity: 0, ease: 'power1.in', scrollTrigger: { ...st, start: '45% top' } });
+    gsap.to(hero.querySelector('.hero-copy'), { y: -80, opacity: 0, ease: 'none', scrollTrigger: { ...st, start: '10% top' } });
+    // only render while the hero is on screen
+    new IntersectionObserver(([e]) => l3.setVisible(e.isIntersecting)).observe(hero);
   }
 
   run();

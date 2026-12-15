@@ -6,6 +6,7 @@ import '@fontsource/montserrat/800.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/global.css';
 import Cursor from '../components/Cursor.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import { languages, type Lang, useT } from '../i18n/ui';
 
 interface Props {
@@ -31,6 +32,7 @@ const path = Astro.url.pathname.replace(/^\/(es|en)/, '');
   <body>
     <slot />
     <Cursor />
+    <CommandPalette lang={lang} />
     <script>
       import Lenis from 'lenis';
       import { gsap } from 'gsap';
@@ -44,6 +46,33 @@ const path = Astro.url.pathname.replace(/^\/(es|en)/, '');
         gsap.ticker.add((time) => lenis.raf(time * 1000));
         gsap.ticker.lagSmoothing(0);
         (window as any).__lenis = lenis;
+
+        // dark sections open from a 45° cut corner as they come in (like the logo's chamfers)
+        document.querySelectorAll<HTMLElement>('[data-chamfer]').forEach((el) => {
+          const proxy = { c: 0.22 };
+          const paint = () => {
+            const px = Math.round(proxy.c * window.innerWidth);
+            el.style.clipPath = px > 0 ? `polygon(${px}px 0, 100% 0, 100% 100%, 0 100%, 0 ${px}px)` : '';
+          };
+          paint();
+          gsap.to(proxy, { c: 0, ease: 'none', onUpdate: paint, scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 20%', scrub: 0.4 } });
+        });
+
+        // magnetic buttons: they lean toward the pointer, then spring back
+        if (window.matchMedia('(pointer: fine)').matches) {
+          document.querySelectorAll<HTMLElement>('.btn, .f-submit, .b-send').forEach((el) => {
+            const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
+            const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
+            el.addEventListener('pointermove', (e) => {
+              const r = el.getBoundingClientRect();
+              x((e.clientX - (r.left + r.width / 2)) * 0.22);
+              y((e.clientY - (r.top + r.height / 2)) * 0.35);
+            });
+            el.addEventListener('pointerleave', () => {
+              gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)', overwrite: true });
+            });
+          });
+        }
       }
     </script>
   </body>

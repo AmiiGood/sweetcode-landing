@@ -21,7 +21,7 @@ const textHtml = (tokens: Token[]) =>
 const codeHtml = (tokens: Token[]) => tokens.map(([txt, cls]) => `<span class="sx-${cls}">${esc(txt)}</span>`).join('');
 ---
 
-<section class="manifesto" id="manifiesto" data-theme="dark" aria-labelledby="manifesto-label" data-compiling={m.compiling} data-done={m.done}>
+<section class="manifesto" id="manifiesto" data-theme="dark" data-chamfer aria-labelledby="manifesto-label" data-compiling={m.compiling} data-done={m.done}>
   <div class="m-pin">
     <div class="wrap m-inner">
       <p id="manifesto-label" class="m-label mono">// {t('manifesto.label')}</p>
@@ -179,8 +179,9 @@ const codeHtml = (tokens: Token[]) => tokens.map(([txt, cls]) => `<span class="s
       const at = `step${i}`;
       tl.addLabel(at, i === 0 ? '>' : '>0.5');
       // focus: this line full, the lines still waiting dim
-      tl.to(rows.slice(i + 1), { opacity: 0.35, duration: 0.3 }, at)
-        .to(row, { opacity: 1, duration: 0.3 }, at)
+      const waiting = rows.slice(i + 1);
+      if (waiting.length) tl.to(waiting, { opacity: 0.35, duration: 0.3 }, at);
+      tl.to(row, { opacity: 1, duration: 0.3 }, at)
         .to(marker, { opacity: 1, y: () => row.offsetTop, duration: 0.4, ease: 'power2.inOut' }, at)
         .call(() => status(i + 1), undefined, at)
         // the code fades out and the sentence appears word by word, in reading order

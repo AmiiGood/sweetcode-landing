@@ -20,7 +20,10 @@ const t = useT(lang);
         <li><a href="#contacto">{t('nav.contact')}</a></li>
       </ul>
     </nav>
-    <div class="lang mono" role="group" aria-label="Idioma / Language">
+    <button type="button" class="term-btn mono" data-open-terminal aria-label={t('cmd.open')} title={t('cmd.open')}>
+      <span class="term-icon">&gt;_</span><kbd>⌘K</kbd>
+    </button>
+        <div class="lang mono" role="group" aria-label="Idioma / Language">
       {Object.keys(languages).map((l) => (
         <a href={`/${l}/`} hreflang={l} aria-current={l === lang ? 'true' : undefined} class:list={{ on: l === lang }}>{l.toUpperCase()}</a>
       ))}
@@ -111,6 +114,33 @@ const t = useT(lang);
     transform: scaleX(1);
     transform-origin: left;
   }
+  .term-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 9px;
+    font-size: 13px;
+    border: 1.5px solid currentColor;
+    color: inherit;
+  }
+  .term-icon {
+    color: var(--green);
+    font-weight: 700;
+    filter: brightness(0.75);
+  }
+  .nav.on-dark .term-icon {
+    filter: none;
+  }
+  .term-btn kbd {
+    font: inherit;
+    font-size: 11px;
+    opacity: 0.6;
+  }
+  @media (max-width: 760px) {
+    .term-btn kbd {
+      display: none;
+    }
+  }
   .lang {
     display: flex;
     gap: 2px;
@@ -128,8 +158,11 @@ const t = useT(lang);
     nav {
       display: none;
     }
-    .lang {
+    .term-btn {
       margin-left: auto;
+    }
+    .nav-inner {
+      gap: 12px;
     }
     .nav-logo :global(svg) {
       height: 24px;

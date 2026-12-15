@@ -30,6 +30,7 @@ SHOW_EMPTY_PROJECTS=1 npm run build && npm run preview
 | Textos generales (ES / EN) | `src/i18n/ui.ts` |
 | Manifiesto (código que "compila" en texto) | `src/data/manifesto.ts` |
 | Servicios | `src/data/services.ts` |
+| Arma tu proyecto (configurador) | `src/data/builder.ts` |
 | **Portafolio** (4 proyectos) | `src/data/projects.ts` + imágenes en `public/proyectos/` |
 | **Contacto y redes** | `src/data/contact.ts` |
 
@@ -45,6 +46,12 @@ La captura hace scroll dentro del marco mientras el visitante baja por la págin
 ### Contacto
 
 Cada canal vacío (`''`) se oculta. El formulario se muestra cuando `formEndpoint` tiene una dirección (por ejemplo, un formulario de [Formspree](https://formspree.io)).
+
+## Interacciones destacadas
+
+- **Logo en 3D** (Three.js, `src/scripts/logo3d.ts`): se arma en el hero, sigue al mouse, se separa en capas al hacer scroll y se rearma con un clic. Si el dispositivo no tiene WebGL o pide menos animaciones, se muestra el logo en SVG.
+- **Terminal** (`src/components/CommandPalette.astro`): se abre con ⌘K / Ctrl+K, con `/` o con el botón `>_` del menú. Escribe `ayuda` para ver los comandos.
+- **Arma tu proyecto** (`src/components/Builder.astro`): el brief se escribe como código mientras eliges opciones y se envía al formulario de contacto con un clic.
 
 ## Estructura
 

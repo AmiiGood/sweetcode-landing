@@ -1,0 +1,320 @@
+---
+// A hidden terminal (⌘K / Ctrl+K or "/") to move around the site with commands,
+// plus a few easter eggs. Commands are defined in the client script below.
+import { type Lang, useT } from '../i18n/ui';
+import { portfolioVisible } from '../data/projects';
+import { channel } from '../data/contact';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const config = { lang, portfolio: portfolioVisible, email: channel('email'), notfound: t('cmd.notfound'), welcome: t('cmd.welcome') };
+---
+
+<div class="cmdk" role="dialog" aria-modal="true" aria-label={t('cmd.title')} hidden data-config={JSON.stringify(config)}>
+  <div class="cmdk-backdrop" data-close></div>
+  <div class="cmdk-panel" data-theme="dark">
+    <div class="cmdk-bar mono">
+      <span class="cmdk-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>{t('cmd.title')}</span>
+      <button type="button" class="cmdk-x" data-close aria-label="Esc">esc</button>
+    </div>
+    <div class="cmdk-out mono" role="log" aria-live="polite"></div>
+    <label class="cmdk-line mono">
+      <span class="cmdk-prompt" aria-hidden="true">sweet <b>~</b> $</span>
+      <input class="cmdk-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder={t('cmd.placeholder')} aria-label={t('cmd.placeholder')} />
+    </label>
+    <ul class="cmdk-list mono" role="listbox"></ul>
+    <p class="cmdk-hint mono">{t('cmd.hint')}</p>
+  </div>
+</div>
+
+<style>
+  .cmdk {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: grid;
+    place-items: start center;
+    padding: 14vh 16px 16px;
+  }
+  .cmdk[hidden] {
+    display: none;
+  }
+  .cmdk-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 0, 69, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .cmdk-panel {
+    position: relative;
+    width: min(700px, 100%);
+    background: #0b0033;
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 18px 18px 0 rgba(16, 0, 69, 0.35);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+  }
+  .cmdk-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #8f88b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .cmdk-dots {
+    display: flex;
+    gap: 7px;
+  }
+  .cmdk-dots i {
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+    background: var(--coral);
+  }
+  .cmdk-dots i:nth-child(2) { background: var(--yellow); }
+  .cmdk-dots i:nth-child(3) { background: var(--green); }
+  .cmdk-x {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #8f88b8;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 2px 7px;
+  }
+  .cmdk-out {
+    max-height: 34vh;
+    overflow-y: auto;
+    padding: 14px 18px 4px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .cmdk-out :global(p) {
+    white-space: pre-wrap;
+  }
+  .cmdk-out :global(.in) { color: #8f88b8; }
+  .cmdk-out :global(.in b) { color: #fff; font-weight: 400; }
+  .cmdk-out :global(.ok) { color: var(--green); }
+  .cmdk-out :global(.warn) { color: var(--yellow); }
+  .cmdk-out :global(.err) { color: var(--coral); }
+  .cmdk-out :global(.dim) { color: #b9b4d6; }
+  .cmdk-out :global(.k) { color: var(--lilac); }
+  .cmdk-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 14px;
+    font-size: 15px;
+  }
+  .cmdk-prompt {
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .cmdk-prompt b {
+    color: var(--lilac);
+    font-weight: 400;
+  }
+  .cmdk-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #fff;
+    font: inherit;
+    caret-color: var(--green);
+  }
+  .cmdk-input::placeholder {
+    color: #5d55a0;
+  }
+  .cmdk-list {
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    max-height: 30vh;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .cmdk-list:empty {
+    display: none;
+  }
+  .cmdk-list :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .cmdk-list :global(li span) {
+    color: #8f88b8;
+    text-align: right;
+  }
+  .cmdk-list :global(li[aria-selected='true']) {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 3px 0 0 var(--green);
+  }
+  .cmdk-hint {
+    padding: 10px 18px 16px;
+    font-size: 11px;
+    color: #5d55a0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  @media (max-width: 560px) {
+    .cmdk {
+      padding-top: 10vh;
+    }
+    .cmdk-hint {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Cmd = { names: string[]; desc: string; run: (args: string[]) => void | string; hidden?: boolean };
+
+  const root = document.querySelector<HTMLElement>('.cmdk')!;
+  const cfg = JSON.parse(root.dataset.config!) as { lang: 'es' | 'en'; portfolio: boolean; email: string; notfound: string; welcome: string };
+  const es = cfg.lang === 'es';
+  const out = root.querySelector<HTMLElement>('.cmdk-out')!;
+  const input = root.querySelector<HTMLInputElement>('.cmdk-input')!;
+  const list = root.querySelector<HTMLUListElement>('.cmdk-list')!;
+  let lastFocus: Element | null = null;
+
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const print = (html: string, cls = '') => {
+    const p = document.createElement('p');
+    if (cls) p.className = cls;
+    p.innerHTML = html;
+    out.appendChild(p);
+    out.scrollTop = out.scrollHeight;
+  };
+  const go = (sel: string) => {
+    close();
+    const lenis = (window as any).__lenis;
+    setTimeout(() => (lenis ? lenis.scrollTo(sel, { duration: 1.6 }) : document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' })), 120);
+  };
+  const exists = (sel: string) => !!document.querySelector(sel);
+
+  const T = (a: string, b: string) => (es ? a : b);
+  const cmds: Cmd[] = [
+    { names: [T('ayuda', 'help'), 'help', 'ayuda', '?'], desc: T('lista los comandos', 'list the commands'), run: () => {
+      const rows = cmds.filter((c) => !c.hidden).map((c) => `<span class="k">${esc(c.names[0].padEnd(12))}</span><span class="dim">${esc(c.desc)}</span>`);
+      print(rows.join('\n'));
+    } },
+    { names: [T('inicio', 'home'), 'home', 'inicio', 'top'], desc: T('ir al inicio', 'go to the top'), run: () => go('#top') },
+    { names: [T('manifiesto', 'manifesto'), 'manifesto', 'manifiesto'], desc: T('leer el manifiesto', 'read the manifesto'), run: () => go('#manifiesto') },
+    { names: [T('servicios', 'services'), 'services', 'servicios'], desc: T('ver servicios', 'see services'), run: () => go('#servicios') },
+    ...(exists('#proyecto') ? [{ names: [T('proyecto', 'brief'), 'brief', 'proyecto'], desc: T('arma tu proyecto', 'build your brief'), run: () => go('#proyecto') }] : []),
+    ...(cfg.portfolio ? [{ names: [T('portafolio', 'work'), 'work', 'portafolio'], desc: T('ver proyectos', 'see our work'), run: () => go('#portafolio') }] : []),
+    { names: [T('contacto', 'contact'), 'contact', 'contacto'], desc: T('escríbenos', 'get in touch'), run: () => go('#contacto') },
+    { names: [T('idioma', 'lang'), 'lang', 'idioma'], desc: T('idioma en · idioma es', 'lang en · lang es'), run: (a) => {
+      const l = (a[0] || (es ? 'en' : 'es')).toLowerCase();
+      if (l !== 'es' && l !== 'en') return T('Idiomas disponibles: es, en', 'Available languages: es, en');
+      window.location.href = `/${l}/`;
+    } },
+    { names: ['logo'], desc: T('volver a armar el logo', 'rebuild the logo'), run: () => {
+      go('#top');
+      setTimeout(() => window.dispatchEvent(new Event('sc:logo')), 1500);
+    } },
+    ...(cfg.email ? [{ names: [T('correo', 'email'), 'email', 'correo'], desc: T('copiar nuestro correo', 'copy our email'), run: () => {
+      navigator.clipboard?.writeText(cfg.email).then(
+        () => print(T(`✓ Copiado: ${esc(cfg.email)}`, `✓ Copied: ${esc(cfg.email)}`), 'ok'),
+        () => print(esc(cfg.email), 'dim'),
+      );
+    } }] : []),
+    { names: [T('limpiar', 'clear'), 'clear', 'limpiar', 'cls'], desc: T('limpiar la terminal', 'clear the terminal'), run: () => { out.innerHTML = ''; } },
+    { names: [T('salir', 'exit'), 'exit', 'salir', 'q'], desc: T('cerrar', 'close'), run: () => close() },
+    // easter eggs (not listed in "help")
+    { hidden: true, names: ['ls'], desc: '', run: () => T('hero.astro  manifiesto.ts  servicios.astro  proyecto.ts  contacto.astro  footer.astro', 'hero.astro  manifesto.ts  services.astro  brief.ts  contact.astro  footer.astro') },
+    { hidden: true, names: ['whoami'], desc: '', run: () => T('Alguien con buen gusto para el software.', 'Someone with good taste in software.') },
+    { hidden: true, names: ['hola', 'hello', 'hi'], desc: '', run: () => T('¡Hola! ¿Qué construimos hoy?', 'Hi! What are we building today?') },
+    { hidden: true, names: ['sudo'], desc: '', run: (a) => (a.join(' ').includes('coffee') || a.join(' ').includes('café')
+      ? T('Preparando café… ✓ listo. Ahora sí, a programar.', 'Brewing coffee… ✓ done. Now, let’s code.')
+      : T('Permiso concedido. Pero aquí no hay nada que romper.', 'Permission granted. But there’s nothing to break here.')) },
+    { hidden: true, names: ['rm'], desc: '', run: () => T('Buen intento. Este sitio está bajo control de versiones.', 'Nice try. This site is under version control.') },
+    { hidden: true, names: ['git'], desc: '', run: (a) => (a[0] === 'push' ? T('Todo arriba. 0 conflictos.', 'Everything pushed. 0 conflicts.') : 'On branch main · nothing to commit, working tree clean') },
+    { hidden: true, names: ['sweet', 'sweetcode'], desc: '', run: () => T('Todo empieza con una línea de código.', 'Everything starts with a line of code.') },
+  ];
+
+  const find = (name: string) => cmds.find((c) => c.names.includes(name.toLowerCase()));
+
+  // ---------- suggestions ----------
+  let sel = 0;
+  let matches: Cmd[] = [];
+  function suggest() {
+    const q = input.value.trim().toLowerCase();
+    const first = q.split(/\s+/)[0] ?? '';
+    matches = cmds.filter((c) => !c.hidden && (!first || c.names.some((n) => n.startsWith(first))));
+    if (q.includes(' ')) matches = [];
+    sel = 0;
+    list.innerHTML = matches
+      .map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}">${esc(c.names[0])}<span>${esc(c.desc)}</span></li>`)
+      .join('');
+  }
+  function mark() {
+    list.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
+    list.querySelector(`li[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function run(line: string) {
+    const parts = line.trim().split(/\s+/);
+    if (!parts[0]) return;
+    print(`<span>sweet ~ $</span> <b>${esc(line.trim())}</b>`, 'in');
+    const cmd = find(parts[0]);
+    if (!cmd) return print(esc(cfg.notfound.replace('{x}', parts[0])), 'err');
+    const res = cmd.run(parts.slice(1));
+    if (typeof res === 'string') print(esc(res), 'ok');
+  }
+
+  input.addEventListener('input', suggest);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); sel = (sel + 1) % matches.length; mark(); }
+    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); sel = (sel - 1 + matches.length) % matches.length; mark(); }
+    else if (e.key === 'Tab' && matches.length) { e.preventDefault(); input.value = matches[sel].names[0] + ' '; suggest(); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const typed = input.value.trim();
+      // a partial word runs the highlighted suggestion; anything else runs as typed
+      const line = typed && !typed.includes(' ') && matches.length && !find(typed) ? matches[sel].names[0] : typed;
+      input.value = '';
+      run(line);
+      suggest();
+    }
+  });
+  list.addEventListener('click', (e) => {
+    const li = (e.target as HTMLElement).closest('li');
+    if (!li) return;
+    run(matches[+li.dataset.i!].names[0]);
+    input.value = '';
+    suggest();
+    input.focus();
+  });
+
+  // ---------- open / close ----------
+  function open() {
+    if (!root.hidden) return;
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    (window as any).__lenis?.stop();
+    if (!out.childElementCount) print(esc(cfg.welcome), 'dim');
+    suggest();
+    input.focus();
+  }
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true;
+    (window as any).__lenis?.start();
+    (lastFocus as HTMLElement | null)?.focus?.();
+  }
+  root.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); root.hidden ? open() : close(); }
+    else if (e.key === '/' && !typing && root.hidden) { e.preventDefault(); open(); }
+    else if (e.key === 'Escape' && !root.hidden) close();
+  });
+  document.querySelectorAll('[data-open-terminal]').forEach((b) => b.addEventListener('click', open));
+</script>

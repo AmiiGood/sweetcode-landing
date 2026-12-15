@@ -438,6 +438,8 @@ const hatch = (id: string) =>
     ambient.length = 0;
   };
   const q = (el: Element, sel: string) => [...el.querySelectorAll<SVGElement>(sel)];
+  // gsap.set that skips empty selections (a scene may not have every kind of element)
+  const setIf = (els: SVGElement[], vars: gsap.TweenVars) => { if (els.length) gsap.set(els, vars); };
   const loop = (a: Anim) => ambient.push(a);
 
   if (!reduce) {
@@ -447,11 +449,11 @@ const hatch = (id: string) =>
     function reset(scene: HTMLElement) {
       const svg = scene.querySelector('svg')!;
       gsap.killTweensOf(svg.querySelectorAll('*'));
-      gsap.set(q(svg, '.ln, .lt, .glyph'), { drawSVG: '0%' });
-      gsap.set(q(svg, '.pop'), { scale: 0, transformOrigin: '50% 50%' });
-      gsap.set(q(svg, '.shade, .paper, .fa, .hatchfill, .dot, .dotfill, .dash, .guide'), { opacity: 0 });
-      gsap.set(q(svg, '.cur, .layer, .mod, .sheet, .card'), { opacity: 0 });
-      gsap.set(q(svg, '.pop, .pop .dot, .pop .fa, .pop .shade, .pop .paper'), { opacity: 1 });
+      setIf(q(svg, '.ln, .lt, .glyph'), { drawSVG: '0%' });
+      setIf(q(svg, '.pop'), { scale: 0, transformOrigin: '50% 50%' });
+      setIf(q(svg, '.shade, .paper, .fa, .hatchfill, .dot, .dotfill, .dash, .guide'), { opacity: 0 });
+      setIf(q(svg, '.cur, .layer, .mod, .sheet, .card'), { opacity: 0 });
+      setIf(q(svg, '.pop, .pop .dot, .pop .fa, .pop .shade, .pop .paper'), { opacity: 1 });
       svg.querySelector('.packets')?.replaceChildren();
       // moving parts go back to where they started
       q(svg, '.cur, .knob, .scroller, .feed, .mod, .sheet, .float, .bar, .prog, .imgbox').forEach((el) => {
