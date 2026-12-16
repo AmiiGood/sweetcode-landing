@@ -16,20 +16,35 @@ function shadeOf(hex: string, k: number) {
   if (k) col.lerp(new THREE.Color(hex.toUpperCase() === C.navy ? '#000000' : C.navy), k);
   return col;
 }
+// Front faces receive shadows: lit, they show the exact brand color (62% emissive + the key light);
+// in the shadow of a floating layer they fall to the 62% shade of that same color.
+// In shadow a face keeps color × SHADE (white → the brand's lilac grey); the key light adds exactly
+// the rest, so a lit face shows the exact brand color.
+const SHADE = new THREE.Color('#D4CEE8');
+function frontMat(hex: string) {
+  const col = new THREE.Color(hex);
+  return new THREE.MeshLambertMaterial({ color: col, emissive: col.clone().multiply(SHADE) });
+}
+const sideMats = (hex: string, ks: number[]) => ks.map((k) => new THREE.MeshBasicMaterial({ color: shadeOf(hex, k) }));
 function boxMats(hex: string) {
   const key = 'b' + hex;
-  if (!cache.has(key)) cache.set(key, [0.42, 0.26, 0.18, 0.5, 0, 0.5].map((k) => new THREE.MeshBasicMaterial({ color: shadeOf(hex, k) })));
+  if (!cache.has(key)) {
+    const m = sideMats(hex, [0.42, 0.26, 0.18, 0.5, 0, 0.5]) as THREE.Material[];
+    m[4] = frontMat(hex);
+    cache.set(key, m as THREE.MeshBasicMaterial[]);
+  }
   return cache.get(key)!;
 }
 function extrudeMats(hex: string) {
   const key = 'e' + hex;
-  if (!cache.has(key)) cache.set(key, [new THREE.MeshBasicMaterial({ color: shadeOf(hex, 0) }), new THREE.MeshBasicMaterial({ color: shadeOf(hex, 0.36) })]);
+  if (!cache.has(key)) cache.set(key, [frontMat(hex) as unknown as THREE.MeshBasicMaterial, ...sideMats(hex, [0.36])]);
   return cache.get(key)!;
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1);
 const solid = (m: THREE.Mesh) => {
   m.castShadow = true;
+  m.receiveShadow = true;
   return m;
 };
 /** a box of w×h×d; (x, y) is its center, z is its back face */
@@ -103,14 +118,14 @@ function web(): Scene {
     diamond(10, 6, C.white, -134, 97, 16), diamond(10, 6, C.white, -114, 97, 16), diamond(10, 6, C.white, -94, 97, 16),
   );
   // content layers floating in front of the screen
-  const lines = group(box(160, 9, 4, C.line, -55, -52, 0), box(110, 9, 4, C.line, -80, -70, 0), box(120, 9, 4, C.line, 70, -52, 0));
+  const lines = group(box(160, 9, 4, C.line, -55, -30, 0), box(110, 9, 4, C.line, -80, -46, 0), box(120, 9, 4, C.line, 70, -30, 0));
   lines.position.z = 34;
   const hero = group(box(150, 66, 8, C.green, -62, 28, 0), box(90, 8, 3, C.navy, -80, 40, 8), box(60, 8, 3, C.navy, -95, 24, 8));
   hero.position.z = 56;
   const image = group(box(96, 66, 8, C.white, 82, 28, 0), bar([40, -2], [124, 58], 7, 4, C.navy, 8));
   image.position.z = 76;
-  const button = group(box(84, 24, 10, C.green, -98, -98, 0));
-  button.position.z = 92;
+  const button = group(box(84, 24, 10, C.green, -98, -68, 0));
+  button.position.z = 70;
   const cursor = diamond(18, 12, C.navy, 120, -110, 0);
   cursor.position.z = 140;
   const layers = [lines, hero, image, button];
@@ -127,18 +142,18 @@ function web(): Scene {
         tl.to(l.position, { z: l.userData.z, duration: 0.8, ease: 'expo.out' }, '<');
       });
       tl.to(cursor.scale, { x: 1, y: 1, z: 1, duration: 0.3, ease: 'back.out(3)' })
-        .to(cursor.position, { x: -98, y: -98, duration: 0.9, ease: 'power3.inOut' })
-        .to(cursor.position, { z: 108, duration: 0.12, yoyo: true, repeat: 1 })
-        .to(button.position, { z: 80, duration: 0.12, yoyo: true, repeat: 1 }, '<');
+        .to(cursor.position, { x: -98, y: -68, duration: 0.9, ease: 'power3.inOut' })
+        .to(cursor.position, { z: 88, duration: 0.12, yoyo: true, repeat: 1 })
+        .to(button.position, { z: 58, duration: 0.12, yoyo: true, repeat: 1 }, '<');
     },
     ambient: () => [
       ...layers.map((l, i) => gsap.to(l.position, { z: l.userData.z + 16, duration: 1.6 + i * 0.3, ease: 'sine.inOut', yoyo: true, repeat: -1 })),
       gsap.timeline({ repeat: -1, repeatDelay: 0.6 })
         .to(cursor.position, { x: 80, y: 26, duration: 1.2, ease: 'power3.inOut' })
         .to(cursor.position, { x: -60, y: 40, duration: 1.2, ease: 'power3.inOut' }, '+=0.5')
-        .to(cursor.position, { x: -98, y: -98, duration: 1.1, ease: 'power3.inOut' }, '+=0.5')
-        .to(cursor.position, { z: 108, duration: 0.12, yoyo: true, repeat: 1 })
-        .to(button.position, { z: 80, duration: 0.12, yoyo: true, repeat: 1 }, '<'),
+        .to(cursor.position, { x: -98, y: -68, duration: 1.1, ease: 'power3.inOut' }, '+=0.5')
+        .to(cursor.position, { z: 88, duration: 0.12, yoyo: true, repeat: 1 })
+        .to(button.position, { z: 58, duration: 0.12, yoyo: true, repeat: 1 }, '<'),
     ],
   };
 }
@@ -377,26 +392,34 @@ export function createServiceScenes(host: HTMLElement): ServiceScenes {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 10, 6000);
-  const key = new THREE.DirectionalLight(0xffffff, 1);
-  key.position.set(-160, 200, 420);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 10, far: 1600 });
-  key.shadow.radius = 6;
-  key.shadow.bias = -0.0008;
-  scene.add(key);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ color: 0x100045, opacity: 0.13 }));
-  wall.position.z = -220;
-  wall.receiveShadow = true;
-  scene.add(wall);
-
   const tiltRoot = new THREE.Group();
   scene.add(tiltRoot);
+  // the key light and the backplane belong to the scene: the shade always falls at 45° (down-right),
+  // like the offset shade of the 2D illustrations, whatever the tilt
+  const dir = new THREE.Vector3(-1, 1, 2.6).normalize();
+  // light color = what SHADE is missing, per channel (lit face = color × (SHADE + light) = color)
+  const missing = new THREE.Color(1 - SHADE.r, 1 - SHADE.g, 1 - SHADE.b);
+  const peak = Math.max(missing.r, missing.g, missing.b);
+  const key = new THREE.DirectionalLight(missing.clone().multiplyScalar(1 / peak), (peak * Math.PI) / dir.z);
+  key.position.copy(dir).multiplyScalar(900);
+  key.target.position.set(0, 0, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 200, far: 1700 });
+  key.shadow.radius = 5;
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.6;
+  tiltRoot.add(key, key.target);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ color: 0x100045, opacity: 0.12 }));
+  wall.position.z = -95;
+  wall.receiveShadow = true;
+  tiltRoot.add(wall);
   const scenes = [web(), apps(), software(), ux(), integraciones()];
   scenes.forEach((s) => { s.root.visible = false; tiltRoot.add(s.root); });
 
   // base 3/4 view, plus the pointer
-  const base = { x: -0.32, y: 0.5 };
+  // near-frontal (like the hero logo): the shade reads clean at 45°; perspective + tilt show the depth
+  const base = { x: -0.14, y: 0.24 };
   const target = { x: 0, y: 0 };
   const tilt = { x: 0, y: 0 };
 
@@ -422,7 +445,7 @@ export function createServiceScenes(host: HTMLElement): ServiceScenes {
     tilt.x += (target.y - tilt.x) * 0.06;
     tilt.y += (target.x - tilt.y) * 0.06;
     const t = clock.getElapsedTime();
-    tiltRoot.rotation.set(base.x + tilt.x * 0.4 + Math.sin(t * 0.7) * 0.02, base.y + tilt.y * 0.6, 0);
+    tiltRoot.rotation.set(base.x + tilt.x * 0.45 + Math.sin(t * 0.7) * 0.02, base.y + tilt.y * 0.65, 0);
     tiltRoot.position.y = Math.sin(t * 1.1) * 5;
     renderer.render(scene, camera);
   });
