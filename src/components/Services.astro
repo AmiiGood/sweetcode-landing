@@ -232,6 +232,8 @@ const hatch = (id: string) =>
           </li>
         ))}
       </ol>
+      <!-- the 3D scenes (WebGL) are drawn here; the SVG illustrations stay as the fallback -->
+      <div class="sv-canvas" aria-hidden="true"></div>
 
       <div class="sv-progress" aria-hidden="true">
         {s.items.map(() => <span class="sv-pip"></span>)}
@@ -378,6 +380,27 @@ const hatch = (id: string) =>
   .services.is-stage .ill {
     width: min(100%, 620px, 66vh);
   }
+  .sv-canvas {
+    display: none;
+  }
+  .services.has-3d .sv-canvas {
+    display: block;
+    position: absolute;
+    grid-row: 2;
+    grid-column: 1;
+    top: 0;
+    bottom: 0;
+    left: 38%;
+    right: 0;
+    pointer-events: none;
+  }
+  .services.has-3d .sv-canvas :global(canvas) {
+    width: 100%;
+    height: 100%;
+  }
+  .services.has-3d .ill {
+    visibility: hidden;
+  }
   .services.is-stage .sv-progress {
     display: flex;
     gap: 14px;
@@ -408,6 +431,11 @@ const hatch = (id: string) =>
     }
     .services.is-stage .ill {
       width: min(86vw, 44vh);
+    }
+    .services.has-3d .sv-canvas {
+      left: 0;
+      bottom: auto;
+      height: 56%;
     }
     .sv-name {
       max-width: none;
@@ -444,6 +472,23 @@ const hatch = (id: string) =>
 
   if (!reduce) {
     section.classList.add('is-stage');
+
+    // the 3D scenes, when the device can render them (otherwise the SVG illustrations play)
+    let S3: import('../scripts/scenes3d').ServiceScenes | null = null;
+    const ready = (async () => {
+      try {
+        const [{ createServiceScenes }, { webglAvailable }] = await Promise.all([import('../scripts/scenes3d'), import('../scripts/logo3d')]);
+        if (!webglAvailable()) return;
+        S3 = createServiceScenes(section.querySelector<HTMLElement>('.sv-canvas')!);
+        section.classList.add('has-3d');
+        new IntersectionObserver(([e]) => S3?.setVisible(e.isIntersecting)).observe(section);
+        if (window.matchMedia('(pointer: fine)').matches) {
+          window.addEventListener('pointermove', (e) => S3?.pointer(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5));
+        }
+      } catch {
+        S3 = null;
+      }
+    })();
 
     // every scene's starting state ("not drawn yet")
     function reset(scene: HTMLElement) {
@@ -644,9 +689,13 @@ const hatch = (id: string) =>
         gsap.to(prev.querySelector('.sv-text'), { opacity: 0, y: -30 * dir, duration: 0.4, ease: 'power2.in', overwrite: true });
         gsap.to(prev.querySelector('.sv-art'), { opacity: 0, duration: 0.35, overwrite: true, onComplete: () => { gsap.set(prev, { visibility: 'hidden' }); } });
       }
-      reset(next);
       gsap.set(next, { visibility: 'visible' });
       gsap.fromTo(next.querySelector('.sv-text'), { opacity: 0, y: 30 * dir }, { opacity: 1, y: 0, duration: 0.7, delay: prev ? 0.3 : 0, ease: 'power3.out', overwrite: true });
+      if (S3) {
+        S3.show(i, dir);
+        return;
+      }
+      reset(next);
       gsap.set(next.querySelector('.sv-art'), { opacity: 1 });
       const tl = gsap.timeline({ delay: prev ? 0.35 : 0.1, defaults: { ease: 'power2.inOut' } });
       scenesFx[next.dataset.scene!](next.querySelector('svg')!, tl);
@@ -654,15 +703,16 @@ const hatch = (id: string) =>
     }
 
     scenes.forEach((sc) => reset(sc));
-    ScrollTrigger.create({ trigger: section, start: 'top 55%', once: true, onEnter: () => go(0) });
-    ScrollTrigger.create({
+    const sceneAt = (progress: number) => Math.min(scenes.length - 1, Math.floor(progress * scenes.length));
+    // first scene shown: the one that matches the scroll position (you may land mid-section)
+    ScrollTrigger.create({ trigger: section, start: 'top 55%', once: true, onEnter: () => { ready.then(() => go(sceneAt(pinST.progress))); } });
+    const pinST = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
       end: () => `+=${scenes.length * 85}%`,
       pin: stage,
       onUpdate: (self) => {
-        const i = Math.min(scenes.length - 1, Math.floor(self.progress * scenes.length));
-        if (current !== -1) go(i);
+        if (current !== -1) go(sceneAt(self.progress));
       },
     });
   }
