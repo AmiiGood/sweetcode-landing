@@ -1,4 +1,4 @@
-// "Arma tu proyecto": the options of the interactive brief (texts are drafts pending approval).
+// "Arma tu proyecto": the options of the interactive brief (approved texts).
 import type { Lang } from '../i18n/ui';
 import { services } from './services';
 

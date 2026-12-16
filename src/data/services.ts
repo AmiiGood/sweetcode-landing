@@ -1,4 +1,4 @@
-// Services (approved list). Descriptions are drafts pending the client's approval.
+// Services (approved list and descriptions).
 import type { Lang } from '../i18n/ui';
 
 export const services: Record<Lang, { label: string; title: string; items: { name: string; desc: string }[] }> = {

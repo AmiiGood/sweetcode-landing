@@ -13,6 +13,8 @@ const calendar = channel('calendar');
 const waLink = whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t('contact.wa.text'))}` : '';
 const calLabel = calendar.replace(/^https?:\/\/(www\.)?/, '');
 const hasDirect = !!(email || whatsapp || calendar);
+// the form mentions the privacy notice only when there is one to link to
+const privacy = channel('privacyUrl');
 ---
 
 <section class="contact" id="contacto" data-theme="dark" data-chamfer aria-labelledby="contact-title">
@@ -82,7 +84,7 @@ const hasDirect = !!(email || whatsapp || calendar);
           <input type="text" name="_gotcha" class="f-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="f-foot">
             <button type="submit" class="f-submit" data-cursor="inset">{t('form.submit')}<span aria-hidden="true">→</span></button>
-            <p class="f-privacy">{t('form.privacy')}</p>
+            {privacy && <p class="f-privacy"><a href={privacy}>{t('form.privacy')}</a></p>}
           </div>
           <p class="f-status" role="status" aria-live="polite" data-ok={t('form.ok')} data-error={t('form.error')} data-preview-msg={t('form.preview')} data-sending={t('form.sending')}></p>
         </form>
@@ -274,6 +276,10 @@ const hasDirect = !!(email || whatsapp || calendar);
     font-size: 13px;
     color: #8f88b8;
   }
+  .f-privacy a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .f-status {
     min-height: 1.4em;
     font-size: 15px;
@@ -365,7 +371,8 @@ const hasDirect = !!(email || whatsapp || calendar);
       });
       if (!valid) return;
 
-      if (form.dataset.preview && !form.dataset.endpoint) {
+      // preview build: never send (the preview page cannot reach Formspree); say so instead
+      if (form.dataset.preview) {
         say('preview', status.dataset.previewMsg!);
         return;
       }

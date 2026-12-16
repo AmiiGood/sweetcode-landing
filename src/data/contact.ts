@@ -3,14 +3,14 @@
 //  Un canal vacío ('') no aparece en la página publicada.
 // ─────────────────────────────────────────────────────────────────────────────
 export const contact = {
-  email: '', // p. ej. 'hola@sweetcode.mx'
-  whatsapp: '', // con código de país, p. ej. '+52 55 1234 5678'
+  email: 'amiigood3009@gmail.com',
+  whatsapp: '+52 472 137 9165', // con código de país
   calendar: '', // enlace de tu agenda (Cal.com, Calendly…), p. ej. 'https://cal.com/sweetcode/30min'
   // Formulario: dirección a la que se envían los mensajes (p. ej. un endpoint de Formspree:
   // 'https://formspree.io/f/xxxxxxx'). Mientras esté vacío, el formulario no se muestra.
-  formEndpoint: '',
+  formEndpoint: 'https://formspree.io/f/mgayzpeq',
   linkedin: '', // para el footer
-  instagram: '', // para el footer
+  instagram: 'https://www.instagram.com/sweetcode.js/', // para el footer
   privacyUrl: '', // enlace a tu aviso de privacidad (página o PDF)
 };
 
