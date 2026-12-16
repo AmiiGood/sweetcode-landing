@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  site: 'https://sweetcode.app',
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'en'],
